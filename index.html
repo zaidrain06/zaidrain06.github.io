@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ömer Said Yağmur — Systems & Database Engineer</title>
+  <meta name="description" content="Independent Systems & Database Engineer (Rust, C++, Go, Python, C#, SQL, Oracle). Upstream contributor merged in Zed, DuckDB, NVIDIA Run:ai, LanceDB, GreptimeDB, AuthZed SpiceDB, and OpenTelemetry." />
+  <meta property="og:title" content="Ömer Said Yağmur — Systems & Database Engineer" />
+  <meta property="og:description" content="Production engineering fixes merged across analytical database engines, distributed storage, and backend infrastructure." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://zaidrain06.github.io" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-mono">zaidrain06<span class="accent">.github.io</span></div>
+      <div class="topbar-actions">
+        <a href="https://github.com/zaidrain06" target="_blank" rel="noopener" class="nav-link">GitHub ↗</a>
+        <a href="#work" class="nav-link">Merged Work</a>
+        <a href="#engagement" class="nav-link">B2B Scope</a>
+        <button id="themeToggle" class="theme-btn" aria-label="Toggle color theme" title="Switch theme">◐</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-header">
+          <img src="https://avatars.githubusercontent.com/u/60585342?v=4" alt="Ömer Said Yağmur" class="avatar" width="72" height="72" />
+          <div class="hero-meta">
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              <span>Available for B2B Engineering Contracts · EMEA (UTC+3)</span>
+            </div>
+            <h1>Ömer Said Yağmur <span class="muted-name">(Said)</span></h1>
+            <p class="subtitle">Independent Systems &amp; Database Engineer</p>
+          </div>
+        </div>
+
+        <p class="lead">
+          I diagnose and ship root-cause fixes in <strong>database engines, query execution paths, storage internals, and concurrent backend systems</strong>. I work primarily across <code>Rust</code>, <code>C++</code>, <code>Go</code>, <code>Python</code>, <code>C#</code>, <code>SQL</code>, <code>PostgreSQL</code>, and <code>Oracle</code>, partnering with engineering teams on an async-first B2B contractor basis.
+        </p>
+
+        <div class="cta-row">
+          <a href="mailto:omersaidyagmur@gmail.com" class="btn btn-primary">omersaidyagmur@gmail.com</a>
+          <button id="copyEmailBtn" class="btn btn-secondary" data-email="omersaidyagmur@gmail.com">Copy Email</button>
+          <a href="https://github.com/zaidrain06" target="_blank" rel="noopener" class="btn btn-secondary">GitHub Profile ↗</a>
+        </div>
+
+        <div class="proof-strip" aria-label="Verified upstream merges">
+          <span class="proof-label">MERGED UPSTREAM IN</span>
+          <div class="proof-logos">
+            <span>Zed</span>
+            <span>DuckDB</span>
+            <span>NVIDIA Run:ai</span>
+            <span>LanceDB</span>
+            <span>AuthZed SpiceDB</span>
+            <span>GreptimeDB</span>
+            <span>OpenTelemetry</span>
+            <span>Pydantic AI</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="case-studies">
+        <div class="section-head">
+          <h2>Selected Root-Cause Case Studies</h2>
+          <p>Representative production fixes across query planners, distributed columnar storage, and concurrent runtimes.</p>
+        </div>
+        <div id="caseStudiesGrid" class="case-grid"></div>
+      </section>
+
+      <section class="section" id="work">
+        <div class="section-head">
+          <h2>Verified Upstream Contributions <span id="totalBadge" class="count-badge">15</span></h2>
+          <p>Every entry links directly to the public upstream pull request merged or credited by core maintainers.</p>
+        </div>
+
+        <div class="filter-bar">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-filter="all">All</button>
+            <button class="tab" data-filter="databases">Databases &amp; Storage</button>
+            <button class="tab" data-filter="rust-cpp">Rust &amp; C++</button>
+            <button class="tab" data-filter="go">Go &amp; Concurrency</button>
+            <button class="tab" data-filter="python-ts">Python &amp; TypeScript</button>
+          </div>
+          <input type="search" id="searchInput" class="search-input" placeholder="Filter by project, language, or topic..." aria-label="Filter contributions" />
+        </div>
+
+        <div class="table-wrap">
+          <table class="contrib-table">
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>PR</th>
+                <th>Stack</th>
+                <th>Engineering Summary</th>
+              </tr>
+            </thead>
+            <tbody id="contribBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="engagement">
+        <div class="section-head">
+          <h2>How Engineering Teams Work With Me</h2>
+          <p>Direct engineer-to-engineer execution without agency overhead.</p>
+        </div>
+
+        <div class="scope-grid">
+          <article class="scope-card">
+            <div class="scope-tag">01 · DATA &amp; STORAGE</div>
+            <h3>Database &amp; Query Performance</h3>
+            <p>Slow query diagnosis, execution plan &amp; indexing audits, bounded batching, zero-downtime schema migrations, and storage-layer bug fixes across PostgreSQL, Oracle, SQL Server, and analytical engines.</p>
+          </article>
+
+          <article class="scope-card">
+            <div class="scope-tag">02 · BACKEND &amp; INFRASTRUCTURE</div>
+            <h3>High-Priority Backlog Execution</h3>
+            <p>Shipping complex bugs, concurrency/data-race fixes, data connectors, transaction rollback safety, and SDK/CLI improvements that core product engineers haven't had bandwidth to clear.</p>
+          </article>
+
+          <article class="scope-card">
+            <div class="scope-tag">03 · DELIVERY MODEL</div>
+            <h3>Async-First B2B Workflow</h3>
+            <p>Clean, GPG-signed pull requests with regression tests via GitHub, Linear, and Slack—paired with short video syncs for kickoff or architecture alignment. Flexible on monthly retainers or scoped milestones.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact-banner">
+        <div>
+          <h2>Have a backlog bottleneck or database workload to discuss?</h2>
+          <p>Send a brief note about your stack and scope—happy to review an issue or repository directly.</p>
+        </div>
+        <div class="contact-actions">
+          <a href="mailto:omersaidyagmur@gmail.com" class="btn btn-primary">Email Said →</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>© <span id="year"></span> Ömer Said Yağmur · Systems &amp; Database Engineering</div>
+      <div class="footer-links">
+        <a href="https://github.com/zaidrain06" target="_blank" rel="noopener">GitHub</a>
+        <span>·</span>
+        <a href="mailto:omersaidyagmur@gmail.com">omersaidyagmur@gmail.com</a>
+        <span>·</span>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

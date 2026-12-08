@@ -1,2 +1,7 @@
 # zaidrain06.github.io
-Systems &amp; Database Engineering Portfolio — Ömer Said Yağmur
+
+Engineering portfolio and upstream case studies for **Ömer Said Yağmur (Said)** — Independent Systems & Database Engineer.
+
+- **Live Portfolio:** https://zaidrain06.github.io
+- **Data Source:** [`portfolio.json`](./portfolio.json)
+- **Contact:** omersaidyagmur@gmail.com

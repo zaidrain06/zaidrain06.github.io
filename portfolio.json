@@ -1,0 +1,275 @@
+{
+  "updatedAt": "2026-12-09",
+  "profile": {
+    "name": "Ömer Said Yağmur",
+    "preferredName": "Said",
+    "role": "Independent Systems & Database Engineer",
+    "region": "EMEA (UTC+3)",
+    "engagement": "B2B Contract · Async-First",
+    "email": "omersaidyagmur@gmail.com",
+    "github": "https://github.com/zaidrain06",
+    "avatar": "https://avatars.githubusercontent.com/u/60585342?v=4",
+    "stack": [
+      "Rust",
+      "C++",
+      "Go",
+      "Python",
+      "C#",
+      "SQL",
+      "PostgreSQL",
+      "Oracle"
+    ]
+  },
+  "caseStudies": [
+    {
+      "repo": "zed-industries/zed",
+      "stars": "96.6k",
+      "prNumber": 67919,
+      "prUrl": "https://github.com/zed-industries/zed/pull/67919",
+      "language": "Rust",
+      "domain": "Systems & Protocol",
+      "title": "Deterministic MCP Request Timeout Cancellation & Handler Cleanup",
+      "problem": "When an MCP context server request timed out, Zed left the pending response handler registered and did not notify the server to abort in-flight execution.",
+      "solution": "Emitted spec-compliant MCP notifications/cancelled messages on request timeout (explicitly excluding initialize handshakes) and evicted stale response handlers cleanly."
+    },
+    {
+      "repo": "duckdb/duckdb",
+      "stars": "43.9k",
+      "prNumber": 28563,
+      "prUrl": "https://github.com/duckdb/duckdb/pull/28563",
+      "language": "C++",
+      "domain": "Analytical Query Engine",
+      "title": "Fix False-Positive Empty-String Predicate Evaluation on List Vectors",
+      "problem": "Evaluating contains(list_column, '') in DuckDB returned true for list rows that contained no empty-string elements, corrupting query filter results.",
+      "solution": "Fixed empty-string needle matching inside the nested list predicate execution path and added SQL logic regression tests covering empty, null, and populated list vectors."
+    },
+    {
+      "repo": "GreptimeTeam/greptimedb",
+      "stars": "6.9k",
+      "prNumber": 10710,
+      "prUrl": "https://github.com/GreptimeTeam/greptimedb/pull/10710",
+      "language": "Rust",
+      "domain": "Distributed Columnar Storage",
+      "title": "Preserve Partition Columns Across DataFusion DML Delete Projection",
+      "problem": "DELETE execution on value-partitioned tables stripped non-primary-key partition columns prematurely, breaking region partition routing on distributed tables.",
+      "solution": "Retained non-key partition columns across DataFusion DML delete projection and Deleter::trim_columns so region routing receives complete partition predicates."
+    },
+    {
+      "repo": "open-telemetry/opentelemetry-collector-contrib",
+      "stars": "5.1k",
+      "prNumber": 53463,
+      "prUrl": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53463",
+      "language": "Go",
+      "domain": "Concurrency & Telemetry",
+      "title": "Eliminate Concurrent Map Read/Write Data Race in OTTL Function Getter",
+      "problem": "Concurrent telemetry pipeline workers invoking StandardFunctionGetter.Get in pkg/ottl triggered a fatal Go runtime concurrent map read/write race.",
+      "solution": "Removed unsafe shared map mutation during function lookup under concurrent goroutines and validated deterministic thread safety under go test -race."
+    }
+  ],
+  "contributions": [
+    {
+      "repo": "zed-industries/zed",
+      "repoUrl": "https://github.com/zed-industries/zed",
+      "stars": "96.6k",
+      "pr": "#67919",
+      "prUrl": "https://github.com/zed-industries/zed/pull/67919",
+      "status": "Merged",
+      "language": "Rust",
+      "categories": [
+        "rust-cpp",
+        "systems"
+      ],
+      "summary": "Send MCP notifications/cancelled and clean up pending response handlers on context server request timeout (skipping initialize per spec)."
+    },
+    {
+      "repo": "duckdb/duckdb",
+      "repoUrl": "https://github.com/duckdb/duckdb",
+      "stars": "43.9k",
+      "pr": "#28563",
+      "prUrl": "https://github.com/duckdb/duckdb/pull/28563",
+      "status": "Merged",
+      "language": "C++",
+      "categories": [
+        "databases",
+        "rust-cpp"
+      ],
+      "summary": "Fix contains(list_column, '') returning true for list columns that do not contain the empty string."
+    },
+    {
+      "repo": "dsx-ai-factory/run-ai",
+      "repoUrl": "https://github.com/dsx-ai-factory/run-ai",
+      "stars": "NVIDIA",
+      "pr": "#6897",
+      "prUrl": "https://github.com/dsx-ai-factory/run-ai/pull/6897",
+      "status": "Merged",
+      "language": "TypeScript",
+      "categories": [
+        "python-ts",
+        "systems"
+      ],
+      "summary": "Preserve template exposedUrl toolName and original itemName across NVIDIA Run:ai control-plane workspace form round-trips."
+    },
+    {
+      "repo": "GreptimeTeam/greptimedb",
+      "repoUrl": "https://github.com/GreptimeTeam/greptimedb",
+      "stars": "6.9k",
+      "pr": "#10710",
+      "prUrl": "https://github.com/GreptimeTeam/greptimedb/pull/10710",
+      "status": "Merged",
+      "language": "Rust",
+      "categories": [
+        "databases",
+        "rust-cpp"
+      ],
+      "summary": "Retain non-key partition columns across DataFusion DML delete projection and Deleter::trim_columns on value-partitioned tables."
+    },
+    {
+      "repo": "lancedb/lancedb",
+      "repoUrl": "https://github.com/lancedb/lancedb",
+      "stars": "12.1k",
+      "pr": "#5239",
+      "prUrl": "https://github.com/lancedb/lancedb/pull/5239",
+      "status": "Merged",
+      "language": "Python",
+      "categories": [
+        "databases",
+        "python-ts"
+      ],
+      "summary": "Pass gemini-text retrieval_document title via EmbedContentConfig instead of embedding placeholder text into document vectors."
+    },
+    {
+      "repo": "open-telemetry/opentelemetry-collector-contrib",
+      "repoUrl": "https://github.com/open-telemetry/opentelemetry-collector-contrib",
+      "stars": "5.1k",
+      "pr": "#53463",
+      "prUrl": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53463",
+      "status": "Merged",
+      "language": "Go",
+      "categories": [
+        "go",
+        "systems"
+      ],
+      "summary": "Fix concurrent map read/write data race in StandardFunctionGetter.Get (pkg/ottl)."
+    },
+    {
+      "repo": "authzed/spicedb",
+      "repoUrl": "https://github.com/authzed/spicedb",
+      "stars": "7.3k",
+      "pr": "#3529",
+      "prUrl": "https://github.com/authzed/spicedb/pull/3529",
+      "status": "Merged",
+      "language": "Go",
+      "categories": [
+        "databases",
+        "go"
+      ],
+      "summary": "Normalize composable schema import paths to slash-separated fs.FS paths across platforms in pkg/schemadsl/compiler."
+    },
+    {
+      "repo": "Expensify/App",
+      "repoUrl": "https://github.com/Expensify/App",
+      "stars": "5.1k",
+      "pr": "#108698",
+      "prUrl": "https://github.com/Expensify/App/pull/108698",
+      "status": "Merged",
+      "language": "TypeScript",
+      "categories": [
+        "python-ts"
+      ],
+      "summary": "Preserve transactionCount in useOriginalReportID so single-expense bill actions resolve the parent report context accurately."
+    },
+    {
+      "repo": "ConduitIO/conduit",
+      "repoUrl": "https://github.com/ConduitIO/conduit",
+      "stars": "0.6k",
+      "pr": "#3373",
+      "prUrl": "https://github.com/ConduitIO/conduit/pull/3373",
+      "status": "Merged",
+      "language": "Go",
+      "categories": [
+        "databases",
+        "go"
+      ],
+      "summary": "Restore deleted processor.Service instance on failed database transaction rollback without re-dispensing plugins."
+    },
+    {
+      "repo": "pydantic/pydantic-ai",
+      "repoUrl": "https://github.com/pydantic/pydantic-ai",
+      "stars": "21.6k",
+      "pr": "#13272",
+      "prUrl": "https://github.com/pydantic/pydantic-ai/pull/13272",
+      "status": "Credited",
+      "language": "Python",
+      "categories": [
+        "python-ts"
+      ],
+      "summary": "Credited for store-side fix (#12826) preventing ConversationStore.save from re-storing output-tool history as a duplicate branch every turn."
+    },
+    {
+      "repo": "OpenCTI-Platform/connectors",
+      "repoUrl": "https://github.com/OpenCTI-Platform/connectors",
+      "stars": "0.6k",
+      "pr": "#8633",
+      "prUrl": "https://github.com/OpenCTI-Platform/connectors/pull/8633",
+      "status": "Merged",
+      "language": "Python",
+      "categories": [
+        "python-ts"
+      ],
+      "summary": "Bound Shodan indicator search host enrichment and STIX bundle memory footprint for automated playbooks."
+    },
+    {
+      "repo": "basicmachines-co/basic-memory",
+      "repoUrl": "https://github.com/basicmachines-co/basic-memory",
+      "stars": "4.9k",
+      "pr": "#2135",
+      "prUrl": "https://github.com/basicmachines-co/basic-memory/pull/2135",
+      "status": "Merged",
+      "language": "Python / PostgreSQL",
+      "categories": [
+        "databases",
+        "python-ts"
+      ],
+      "summary": "Slice PostgreSQL full-text search chunk inserts into bounded JSONB batches to eliminate parameter-limit failures on large documents."
+    },
+    {
+      "repo": "repowise-dev/repowise",
+      "repoUrl": "https://github.com/repowise-dev/repowise",
+      "stars": "8.6k",
+      "pr": "#5995",
+      "prUrl": "https://github.com/repowise-dev/repowise/pull/5995",
+      "status": "Merged",
+      "language": "Python",
+      "categories": [
+        "python-ts"
+      ],
+      "summary": "Validate Git repository root before diffing in repowise impacted-tests CLI command."
+    },
+    {
+      "repo": "SparcleHQ/bolt-apps",
+      "repoUrl": "https://github.com/SparcleHQ/bolt-apps",
+      "stars": "OSS",
+      "pr": "#43",
+      "prUrl": "https://github.com/SparcleHQ/bolt-apps/pull/43",
+      "status": "Credited",
+      "language": "JSON Schema",
+      "categories": [
+        "python-ts"
+      ],
+      "summary": "Credited for identifying and resolving icon_unknown launcher schema mismatches across gallery Boltpacks."
+    },
+    {
+      "repo": "vmangos/core",
+      "repoUrl": "https://github.com/vmangos/core",
+      "stars": "1.0k",
+      "pr": "#3606",
+      "prUrl": "https://github.com/vmangos/core/pull/3606",
+      "status": "Merged",
+      "language": "C++",
+      "categories": [
+        "rust-cpp"
+      ],
+      "summary": "Fix C++ engine compilation against OpenSSL 4.0+ where deprecated OPENSSL_atexit symbol was removed."
+    }
+  ]
+}
