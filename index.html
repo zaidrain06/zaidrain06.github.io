@@ -20,6 +20,7 @@
       <div class="brand-mono">zaidrain06<span class="accent">.github.io</span></div>
       <div class="topbar-actions">
         <a href="https://github.com/zaidrain06" target="_blank" rel="noopener" class="nav-link">GitHub ↗</a>
+        <a href="#tooling" class="nav-link">Tooling</a>
         <a href="#work" class="nav-link">Merged Work</a>
         <a href="#engagement" class="nav-link">B2B Scope</a>
         <button id="themeToggle" class="theme-btn" aria-label="Toggle color theme" title="Switch theme">◐</button>
@@ -63,6 +64,33 @@
             <span>Pydantic AI</span>
           </div>
         </div>
+      </section>
+
+      <section class="section" id="tooling">
+        <div class="section-head">
+          <h2>Authored Open-Source Tooling</h2>
+          <p>Original database engineering utilities built from scratch for zero-downtime PostgreSQL operations.</p>
+        </div>
+        <article class="case-card">
+          <div>
+            <div class="case-top">
+              <span class="case-repo">zaidrain06/pglockvet · v0.1.0</span>
+              <div class="case-tags">
+                <span class="tag">Go</span>
+                <span class="tag">PostgreSQL</span>
+                <span class="tag">SARIF 2.1.0</span>
+                <span class="tag" style="color:var(--green);border-color:var(--green);">CI Passing ✓</span>
+              </div>
+            </div>
+            <h3>pglockvet — Catalog-Aware PostgreSQL Migration Lock Analyzer &amp; Schema Health Auditor</h3>
+            <p class="case-detail"><strong>Why It Exists:</strong> Purely static migration linters evaluate SQL in a vacuum—spamming false positives on tiny lookup tables while missing catastrophic lock-queue amplification on 50M-row hot tables and existing decay in <code>pg_catalog</code>.</p>
+            <p class="case-detail"><strong>Capabilities:</strong> Parses PostgreSQL DDL (nested block comments, <code>$tag$</code> function bodies, transaction blocks) across rules <code>PG001–PG009</code> calibrated against live or zero-PII <code>catalog.json</code> snapshots, plus read-only <code>pg_catalog</code> audits (<code>CAT001–CAT005</code>: unindexed FKs, invalid builds, redundant left-prefix B-Tree indexes, unused bloated indexes, and 32-bit sequence exhaustion).</p>
+            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">go install github.com/zaidrain06/pglockvet/cmd/pglockvet@latest</p>
+          </div>
+          <a class="case-link" href="https://github.com/zaidrain06/pglockvet" target="_blank" rel="noopener">
+            View Repository &amp; Architecture on GitHub ↗
+          </a>
+        </article>
       </section>
 
       <section class="section" id="case-studies">
