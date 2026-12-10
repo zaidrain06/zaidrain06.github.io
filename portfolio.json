@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-10",
   "profile": {
     "name": "Ömer Said Yağmur",
     "preferredName": "Said",
@@ -64,6 +64,17 @@
       "title": "Eliminate Concurrent Map Read/Write Data Race in OTTL Function Getter",
       "problem": "Concurrent telemetry pipeline workers invoking StandardFunctionGetter.Get in pkg/ottl triggered a fatal Go runtime concurrent map read/write race.",
       "solution": "Removed unsafe shared map mutation during function lookup under concurrent goroutines and validated deterministic thread safety under go test -race."
+    },
+    {
+      "repo": "projectcapsule/capsule",
+      "stars": "2.2k · CNCF",
+      "prNumber": 2325,
+      "prUrl": "https://github.com/projectcapsule/capsule/pull/2325",
+      "language": "Go",
+      "domain": "Kubernetes Multi-Tenancy & SSA",
+      "title": "Zero-Downtime In-Place SSA Field-Manager Migration for Generator Replications",
+      "problem": "Keying GlobalTenantResource generator origins by slice position caused source reordering or removal to delete and recreate surviving Kubernetes objects and conflict under owner-only admission.",
+      "solution": "Keyed generator origins per physical target across served API versions, built an atomic pre-rename authorization status bridge, and migrated live SSA managedFields owners in place with full Kubernetes & OpenShift E2E coverage."
     }
   ],
   "contributions": [
@@ -164,6 +175,20 @@
         "go"
       ],
       "summary": "Normalize composable schema import paths to slash-separated fs.FS paths across platforms in pkg/schemadsl/compiler."
+    },
+    {
+      "repo": "projectcapsule/capsule",
+      "repoUrl": "https://github.com/projectcapsule/capsule",
+      "stars": "2.2k",
+      "pr": "#2325",
+      "prUrl": "https://github.com/projectcapsule/capsule/pull/2325",
+      "status": "Merged",
+      "language": "Go",
+      "categories": [
+        "go",
+        "systems"
+      ],
+      "summary": "Key GlobalTenantResource generator origins per physical target and migrate legacy SSA managedFields owners atomically in place without recreating objects."
     },
     {
       "repo": "Expensify/App",
