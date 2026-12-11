@@ -33,6 +33,17 @@
       "solution": "Emitted spec-compliant MCP notifications/cancelled messages on request timeout (explicitly excluding initialize handshakes) and evicted stale response handlers cleanly."
     },
     {
+      "repo": "ClickHouse/ClickHouse",
+      "stars": "51.5k",
+      "prNumber": 129979,
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/129979",
+      "language": "C++",
+      "domain": "Columnar OLAP Engine",
+      "title": "Prevent Signed Int64 Overflow in DateTime64 Constant Time Rounding",
+      "problem": "Computing fractional sub-second remainders in roundTimeConstant overflowed signed Int64 arithmetic under high-precision DateTime64 scales, triggering UBSan failures and incorrect constant folding.",
+      "solution": "Eliminated signed Int64 overflow in roundTimeConstant fraction computation and verified deterministic DateTime64 rounding across randomized SQL regression tests in ClickHouse Praktika CI."
+    },
+    {
       "repo": "duckdb/duckdb",
       "stars": "43.9k",
       "prNumber": 28563,
@@ -91,6 +102,20 @@
         "systems"
       ],
       "summary": "Send MCP notifications/cancelled and clean up pending response handlers on context server request timeout (skipping initialize per spec)."
+    },
+    {
+      "repo": "ClickHouse/ClickHouse",
+      "repoUrl": "https://github.com/ClickHouse/ClickHouse",
+      "stars": "51.5k",
+      "pr": "#129979",
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/129979",
+      "status": "Merged",
+      "language": "C++",
+      "categories": [
+        "databases",
+        "rust-cpp"
+      ],
+      "summary": "Fix signed Int64 overflow when computing fraction arithmetic in roundTimeConstant for high-precision DateTime64 constant folding."
     },
     {
       "repo": "duckdb/duckdb",
