@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-11",
   "profile": {
     "name": "Ömer Said Yağmur",
     "preferredName": "Said",
@@ -256,6 +256,19 @@
         "python-ts"
       ],
       "summary": "Slice PostgreSQL full-text search chunk inserts into bounded JSONB batches to eliminate parameter-limit failures on large documents."
+    },
+    {
+      "repo": "causaly/zod-validation-error",
+      "repoUrl": "https://github.com/causaly/zod-validation-error",
+      "stars": "1.0k",
+      "pr": "#708",
+      "prUrl": "https://github.com/causaly/zod-validation-error/pull/708",
+      "status": "Merged",
+      "language": "TypeScript",
+      "categories": [
+        "python-ts"
+      ],
+      "summary": "Anchor identifierRegex across start and end boundaries in joinPath so multi-line or partially valid keys remain safely bracket-quoted."
     },
     {
       "repo": "repowise-dev/repowise",
