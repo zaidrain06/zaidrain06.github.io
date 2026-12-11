@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-12",
   "profile": {
     "name": "Ömer Said Yağmur",
     "preferredName": "Said",
@@ -214,6 +214,20 @@
         "systems"
       ],
       "summary": "Key GlobalTenantResource generator origins per physical target and migrate legacy SSA managedFields owners atomically in place without recreating objects."
+    },
+    {
+      "repo": "NomicFoundation/slang",
+      "repoUrl": "https://github.com/NomicFoundation/slang",
+      "stars": "Hardhat v3",
+      "pr": "#2441",
+      "prUrl": "https://github.com/NomicFoundation/slang/pull/2441",
+      "status": "Merged",
+      "language": "Rust",
+      "categories": [
+        "rust-cpp",
+        "systems"
+      ],
+      "summary": "Introduce C99 local variable and Yul declarations after their statement in Solidity >= 0.5.0 binding rules so initializers resolve outer shadowed symbols instead of self-binding."
     },
     {
       "repo": "Expensify/App",
