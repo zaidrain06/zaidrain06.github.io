@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-15",
   "profile": {
     "name": "Ömer Said Yağmur",
     "preferredName": "Said",
@@ -50,9 +50,9 @@
       "prUrl": "https://github.com/duckdb/duckdb/pull/28563",
       "language": "C++",
       "domain": "Analytical Query Engine",
-      "title": "Fix False-Positive Empty-String Predicate Evaluation on List Vectors",
-      "problem": "Evaluating contains(list_column, '') in DuckDB returned true for list rows that contained no empty-string elements, corrupting query filter results.",
-      "solution": "Fixed empty-string needle matching inside the nested list predicate execution path and added SQL logic regression tests covering empty, null, and populated list vectors."
+      "title": "Analytical Query Engine Fixes: Nested List Predicates (#28563) & Subquery Aggregate Collation (#30386)",
+      "problem": "Evaluating contains(list_column, '') returned false positives on lists without empty strings (#28563), and MinMaxUsesCollation unconditionally cloned uncollated STRUCT/LIST/ARRAY arguments containing BoundSubqueryExpression (#30386).",
+      "solution": "Fixed nested list empty-string matching (#28563) and added recursive unaliased child-type collation inspection in MinMaxUsesCollation (#30386), both merged by DuckDB Co-Founder Mark Raasveldt."
     },
     {
       "repo": "GreptimeTeam/greptimedb",
@@ -116,6 +116,20 @@
         "rust-cpp"
       ],
       "summary": "Fix signed Int64 overflow when computing fraction arithmetic in roundTimeConstant for high-precision DateTime64 constant folding."
+    },
+    {
+      "repo": "duckdb/duckdb",
+      "repoUrl": "https://github.com/duckdb/duckdb",
+      "stars": "43.9k",
+      "pr": "#30386",
+      "prUrl": "https://github.com/duckdb/duckdb/pull/30386",
+      "status": "Merged",
+      "language": "C++",
+      "categories": [
+        "databases",
+        "rust-cpp"
+      ],
+      "summary": "Recursively inspect unaliased STRUCT, TUPLE, LIST, and ARRAY child types in MinMaxUsesCollation so uncollated nested expressions containing subqueries do not clone BoundSubqueryExpression."
     },
     {
       "repo": "duckdb/duckdb",
