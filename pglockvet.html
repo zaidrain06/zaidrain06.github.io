@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why Static Postgres Migration Linters Cry Wolf — Catalog-Aware Lock Analysis with pglockvet</title>
+  <meta name="description" content="Solving the lock-queue amplification problem in PostgreSQL migrations using catalog-aware static analysis." />
+  <meta property="og:title" content="Why Static Postgres Migration Linters Cry Wolf — Catalog-Aware Lock Analysis with pglockvet" />
+  <meta property="og:description" content="Moving beyond purely static SQL linting to prevent production outages caused by ACCESS EXCLUSIVE lock queuing." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://zaidrain06.github.io/pglockvet.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-mono">pglockvet<span class="accent">.deepdive</span></div>
+      <div class="topbar-actions">
+        <a href="index.html" class="nav-link">← Portfolio</a>
+        <a href="https://github.com/zaidrain06/pglockvet" target="_blank" rel="noopener" class="nav-link">pglockvet Repo ↗</a>
+        <button id="themeToggle" class="theme-btn" aria-label="Toggle color theme">◐</button>
+      </div>
+    </header>
+
+    <main>
+      <article class="engineering-article">
+        <header class="article-header">
+          <h1>Why Static Postgres Migration Linters Cry Wolf</h1>
+          <p class="article-lead">Catalog-Aware Lock Analysis with pglockvet</p>
+        </header>
+
+        <section>
+          <h2>The Lock-Queue Amplification Trap</h2>
+          <p>In PostgreSQL, a common misconception is that a "fast" operation is a "safe" operation. Consider this migration:</p>
+          <pre class="mono">ALTER TABLE orders ADD COLUMN status text;</pre>
+          <p>In PG 11+, adding a column without a default value is a metadata-only change taking milliseconds. However, it requires an <code>ACCESS EXCLUSIVE</code> lock. If a long-running analytical query (<code>ACCESS SHARE</code>) is currently scanning the <code>orders</code> table, the <code>ALTER TABLE</code> request enters the lock queue.</p>
+          <p><strong>The catastrophe:</strong> Once the <code>ACCESS EXCLUSIVE</code> request is queued, <em>every subsequent request</em> to that table—including simple <code>SELECT</code> and <code>INSERT</code> statements—is blocked behind it. A 12-second analytical query can thus trigger a total application outage by creating a lock-queue bottleneck, even if the migration itself takes 5ms to execute.</p>
+        </section>
+
+        <section>
+          <h2>Why Purely Static SQL Linters Cry Wolf</h2>
+          <p>Most migration linters operate in a vacuum, analyzing <code>.sql</code> files without context of the target database. This leads to two critical failures:</p>
+          <ol>
+            <li><strong>The Noise Problem:</strong> A linter flags <code>ALTER TABLE</code> as <code>HIGH</code> risk on a 120-row <code>country_codes</code> lookup table. When engineers see 50 such warnings per PR, they begin to ignore the linter or add global suppresses.</li>
+            <li><strong>The Blind Spot:</strong> The linter misses the <code>ALTER TABLE</code> on the 80M-row <code>ledger_entries</code> hot table because it looks identical to the lookup table change. Furthermore, it cannot see "timebombs" already present in <code>pg_catalog</code>:
+              <ul>
+                <li><code>indisvalid = false</code>: Failed <code>CREATE INDEX CONCURRENTLY</code> attempts that waste IO and block vacuum.</li>
+                <li>Unindexed Foreign Keys: Causing cascading <code>SHARE ROW EXCLUSIVE</code> locks on parent deletes.</li>
+                <li><code>int4</code> sequence exhaustion: Approaching <code>2,147,483,647</code>.</li>
+              </ul>
+            </li>
+          </ol>
+        </section>
+
+        <section>
+          <h2>Zero-PII Catalog Calibration (<code>catalog.json</code>)</h2>
+          <p><code>pglockvet</code> solves this by decoupling the <em>analysis</em> from the <em>database</em> via a calibration snapshot. The <code>pglockvet snapshot</code> command exports a <code>catalog.json</code> containing only structural metadata:</p>
+          <ul class="mono-list">
+            <li>Table row/byte estimates (from <code>pg_class</code>)</li>
+            <li>Index key prefixes and B-Tree depths</li>
+            <li>FK constraint mappings</li>
+            <li>Sequence current/max ratios</li>
+          </ul>
+          <p>This snapshot is generated within a <code>SET default_transaction_read_only = on</code>, 5s-bounded transaction. Because it contains zero table rows and zero PII, the <code>catalog.json</code> can be committed to Git. CI pipelines remain air-gapped from production while the analyzer escalates migrations on tables <code>&gt;= 1M</code> rows or <code>&gt;= 512 MiB</code> to <code>CRITICAL</code>, while downgrading lookup tables to <code>INFO</code>.</p>
+        </section>
+
+        <section>
+          <h2>Drop-In GitHub Action (v0.2.0)</h2>
+          <p>Integration is handled via a GitHub Action that provides inline PR annotations and SARIF output for GitHub Code Scanning:</p>
+          <pre class="mono">
+name: Schema Audit
+on: [pull_request]
+jobs:
+  pglockvet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: zaidrain06/pglockvet@v0.2.0
+        with:
+          paths: ./migrations
+          catalog: ./db/catalog.json
+          format: github
+          sarif-file: results.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: results.sarif
+          </pre>
+        </section>
+
+        <section>
+          <h2>Open Source &amp; Contributing</h2>
+          <p><code>pglockvet</code> is released under the MIT license. I invite Go and PostgreSQL engineers to contribute. We are currently prioritizing rules for <code>PG010 ATTACH PARTITION</code> safety and <code>CAT006</code> FK width mismatch detection.</p>
+          <p>Explore the source at <a href="https://github.com/zaidrain06/pglockvet" target="_blank" rel="noopener">github.com/zaidrain06/pglockvet</a>.</p>
+        </section>
+
+        <section class="contact-banner">
+          <div>
+            <h2>Database Engineering Support</h2>
+            <p>Available for async-first B2B PostgreSQL, Go &amp; C++ database engineering contracts.</p>
+          </div>
+          <div class="contact-actions">
+            <a href="mailto:omersaidyagmur@gmail.com" class="btn btn-primary">omersaidyagmur@gmail.com</a>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div>© <span id="year"></span> Ömer Said Yağmur · Software &amp; Database Engineering</div>
+      <div class="footer-links">
+        <a href="https://github.com/zaidrain06" target="_blank" rel="noopener">GitHub</a>
+        <span>·</span>
+        <a href="mailto:omersaidyagmur@gmail.com">omersaidyagmur@gmail.com</a>
+        <span>·</span>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      const btn = document.getElementById('themeToggle');
+      const html = document.documentElement;
+      const saveTheme = (theme) => {
+        html.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+      };
+      const currentTheme = localStorage.getItem('theme') || 'dark';
+      saveTheme(currentTheme);
+      btn.onclick = () => saveTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      document.getElementById('year').textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>

@@ -614,3 +614,72 @@ h1 {
     width: 100%;
   }
 }
+
+/* Engineering Deep-Dive Article Layout */
+.engineering-article {
+  max-width: 780px;
+  padding: 48px 0 24px;
+}
+.article-header {
+  margin-bottom: 36px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.article-header h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+.article-lead {
+  font-size: 16.5px;
+  color: var(--accent);
+  font-weight: 500;
+}
+.engineering-article section {
+  margin-bottom: 34px;
+}
+.engineering-article h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  letter-spacing: -0.015em;
+}
+.engineering-article p,
+.engineering-article li {
+  color: var(--text-muted);
+  line-height: 1.75;
+  margin-bottom: 12px;
+}
+.engineering-article strong {
+  color: var(--text);
+}
+.engineering-article ol,
+.engineering-article ul {
+  padding-left: 22px;
+  margin-bottom: 14px;
+}
+.engineering-article code {
+  font-size: 13px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--text);
+}
+.engineering-article pre.mono {
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  color: var(--text);
+  margin: 14px 0 18px;
+}
+.engineering-article a:not(.btn) {
+  color: var(--accent);
+  text-decoration: none;
+}
+.engineering-article a:not(.btn):hover {
+  text-decoration: underline;
+}
