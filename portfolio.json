@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "profile": {
     "name": "Ömer Said Yağmur",
     "preferredName": "Said",
@@ -255,6 +255,21 @@
         "python-ts"
       ],
       "summary": "Preserve transactionCount in useOriginalReportID so single-expense bill actions resolve the parent report context accurately."
+    },
+    {
+      "repo": "galaxy-io/filament",
+      "repoUrl": "https://github.com/galaxy-io/filament",
+      "stars": "0.4k",
+      "pr": "#832",
+      "prUrl": "https://github.com/galaxy-io/filament/pull/832",
+      "status": "Merged",
+      "language": "Go",
+      "categories": [
+        "databases",
+        "go",
+        "systems"
+      ],
+      "summary": "Reap orphaned worker-dispatch runs without false-positive probes, guard shared cgroup CPU delta cursors across overlapping runs, and map continuous CLI cancel to StreamStopped."
     },
     {
       "repo": "ConduitIO/conduit",
