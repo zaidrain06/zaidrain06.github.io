@@ -68,7 +68,17 @@
         </section>
 
         <section>
-          <h2>Drop-In GitHub Action (v0.2.0)</h2>
+          <h2>Empirical Calibration Across 1,479 Open-Source Migrations</h2>
+          <p>Migration linters are easy to tune on synthetic examples and hard to tune on real production histories. To measure false-positive noise vs. real lock hazards, <code>pglockvet</code> was run across <strong>1,479 SQL migration files</strong> from four open-source projects: <strong>Mattermost</strong>, <strong>Cal.com</strong>, <strong>supabase/postgres</strong>, and <strong>Formbricks</strong>.</p>
+          <ul>
+            <li><strong>Noise eliminated in v0.3.x:</strong> Automatic filtering of <code>*.down.sql</code>, <code>goose</code>/<code>dbmate</code> rollback blocks, and Flyway <code>U__</code> undo scripts; exemptions for tables created within the same migration; cross-file foreign-key index resolution (<code>PG008</code>); and excluding database-level <code>CREATE EVENT TRIGGER</code> from table trigger lock checks (<code>PG011</code>).</li>
+            <li><strong>Signal-to-noise reduction:</strong> Mattermost <code>661 → 179</code>, Cal.com <code>86 → 58</code>, supabase/postgres <code>74 → 20</code>, Formbricks <code>150 → 71</code>—preserving real non-concurrent index builds on populated tables, <code>ACCESS EXCLUSIVE</code> column type rewrites, and unindexed foreign keys.</li>
+          </ul>
+          <p>Read the full write-up (including what went wrong in v0.3.0 and current lexer limits): <a href="https://dev.to/zaidrain06/i-ran-a-postgres-lock-linter-over-1479-migrations-from-four-open-source-projects-2amm" target="_blank" rel="noopener">I ran a Postgres lock linter over 1,479 migrations from four open-source projects ↗</a></p>
+        </section>
+
+        <section>
+          <h2>Drop-In GitHub Action (v0.3.2)</h2>
           <p>Integration is handled via a GitHub Action that provides inline PR annotations and SARIF output for GitHub Code Scanning:</p>
           <pre class="mono">
 name: Schema Audit
@@ -78,7 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: zaidrain06/pglockvet@v0.2.0
+      - uses: zaidrain06/pglockvet@v0.3.2
         with:
           paths: ./migrations
           catalog: ./db/catalog.json
@@ -91,9 +101,9 @@ jobs:
         </section>
 
         <section>
-          <h2>Open Source &amp; Contributing</h2>
-          <p><code>pglockvet</code> is released under the MIT license. I invite Go and PostgreSQL engineers to contribute. We are currently prioritizing rules for <code>PG010 ATTACH PARTITION</code> safety and <code>CAT006</code> FK width mismatch detection.</p>
-          <p>Explore the source at <a href="https://github.com/zaidrain06/pglockvet" target="_blank" rel="noopener">github.com/zaidrain06/pglockvet</a>.</p>
+          <h2>Open Source &amp; Rule Coverage (v0.3.2)</h2>
+          <p><code>pglockvet</code> is released under the MIT license and covers static DDL rules <code>PG001–PG011</code> (including <code>ATTACH PARTITION</code> lock validation and table trigger lock checks) alongside read-only live catalog checks <code>CAT001–CAT006</code> (including <code>int4</code> vs. <code>int8</code> foreign-key integer width mismatches).</p>
+          <p>Explore the source and comparison notes at <a href="https://github.com/zaidrain06/pglockvet" target="_blank" rel="noopener">github.com/zaidrain06/pglockvet</a>.</p>
         </section>
 
         <section class="contact-banner">

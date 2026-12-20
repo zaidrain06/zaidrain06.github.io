@@ -78,7 +78,7 @@
         <article class="case-card">
           <div>
             <div class="case-top">
-              <span class="case-repo">zaidrain06/pglockvet · v0.2.0</span>
+              <span class="case-repo">zaidrain06/pglockvet · v0.3.2</span>
               <div class="case-tags">
                 <span class="tag">Go</span>
                 <span class="tag">PostgreSQL</span>
@@ -88,16 +88,20 @@
               </div>
             </div>
             <h3>pglockvet — Catalog-Aware PostgreSQL Migration Lock Analyzer &amp; Schema Health Auditor</h3>
-            <p class="case-detail"><strong>Why It Exists:</strong> Purely static migration linters evaluate SQL in a vacuum—spamming false positives on tiny lookup tables while missing catastrophic lock-queue amplification on 50M-row hot tables and existing decay in <code>pg_catalog</code>.</p>
-            <p class="case-detail"><strong>Capabilities:</strong> Parses PostgreSQL DDL (nested block comments, <code>$tag$</code> function bodies, transaction blocks) across rules <code>PG001–PG009</code> calibrated against live or zero-PII <code>catalog.json</code> snapshots, plus read-only <code>pg_catalog</code> audits (<code>CAT001–CAT005</code>: unindexed FKs, invalid builds, redundant left-prefix B-Tree indexes, unused bloated indexes, and 32-bit sequence exhaustion).</p>
-            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">uses: zaidrain06/pglockvet@v0.2.0   # or: go install github.com/zaidrain06/pglockvet/cmd/pglockvet@latest</p>
+            <p class="case-detail"><strong>Why It Exists:</strong> Purely static migration linters evaluate SQL in a vacuum—spamming false positives on tiny lookup tables or rollback scripts while missing catastrophic lock-queue amplification on 50M-row hot tables and existing decay in <code>pg_catalog</code>.</p>
+            <p class="case-detail"><strong>Capabilities:</strong> Parses PostgreSQL DDL (nested block comments, <code>$tag$</code> bodies, transaction blocks, cross-file FK indexes, and <code>golang-migrate</code>/<code>goose</code>/<code>dbmate</code>/Flyway rollback exemptions) across rules <code>PG001–PG011</code> calibrated against live or zero-PII <code>catalog.json</code> snapshots, plus read-only <code>pg_catalog</code> audits (<code>CAT001–CAT006</code>: unindexed &amp; <code>int4/int8</code> width-mismatched FKs, invalid builds, redundant left-prefix B-Tree indexes, unused bloated indexes, and 32-bit sequence exhaustion).</p>
+            <p class="case-detail"><strong>Empirical Benchmark (1,479 Real Migrations):</strong> Tested and calibrated across the full SQL migration histories of <strong>Mattermost</strong> (<code>661 → 179</code>), <strong>Cal.com</strong> (<code>86 → 58</code>), <strong>supabase/postgres</strong> (<code>74 → 20</code>), and <strong>Formbricks</strong> (<code>150 → 71</code>).</p>
+            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">uses: zaidrain06/pglockvet@v0.3.2   # or: go install github.com/zaidrain06/pglockvet/cmd/pglockvet@latest</p>
           </div>
-          <div class="case-links-row" style="display:flex; gap:12px; align-items:center;">
+          <div class="case-links-row" style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
             <a class="case-link" href="https://github.com/zaidrain06/pglockvet" target="_blank" rel="noopener">
-              View Repository &amp; Architecture on GitHub ↗
+              View Repository &amp; Linter Comparison on GitHub ↗
+            </a>
+            <a class="case-link" href="https://dev.to/zaidrain06/i-ran-a-postgres-lock-linter-over-1479-migrations-from-four-open-source-projects-2amm" target="_blank" rel="noopener" style="font-size:13px;">
+              Read Benchmark: 1,479 Open-Source Migrations (DEV) ↗
             </a>
             <a class="case-link" href="pglockvet.html" style="font-size:13px; opacity:0.9;">
-              Read Engineering Deep-Dive: Catalog-Aware Postgres Migration Locks →
+              Architecture Deep-Dive: Catalog-Aware Lock Queues →
             </a>
           </div>
         </article>
@@ -113,7 +117,7 @@
 
       <section class="section" id="work">
         <div class="section-head">
-          <h2>Verified Upstream Contributions <span id="totalBadge" class="count-badge">15</span></h2>
+          <h2>Verified Upstream Contributions <span id="totalBadge" class="count-badge">21</span></h2>
           <p>Every entry links directly to the public upstream pull request merged or credited by core maintainers.</p>
         </div>
 
