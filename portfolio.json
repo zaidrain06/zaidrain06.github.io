@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-23",
   "profile": {
     "name": "Ömer Said Yağmur",
     "preferredName": "Said",
@@ -18,7 +18,8 @@
       "SQL",
       "PostgreSQL",
       "Oracle"
-    ]
+    ],
+    "linkedin": "https://www.linkedin.com/in/%C3%B6mer-said-ya%C4%9Fmur-302869435/"
   },
   "caseStudies": [
     {
@@ -255,6 +256,20 @@
         "python-ts"
       ],
       "summary": "Preserve transactionCount in useOriginalReportID so single-expense bill actions resolve the parent report context accurately."
+    },
+    {
+      "repo": "superfly/flyctl",
+      "repoUrl": "https://github.com/superfly/flyctl",
+      "stars": "1.7k",
+      "pr": "#6162",
+      "prUrl": "https://github.com/superfly/flyctl/pull/6162",
+      "status": "Credited",
+      "language": "Go",
+      "categories": [
+        "go",
+        "systems"
+      ],
+      "summary": "Authored commit (34da65cd carried from #5799) bounding background wireguard/SSH agent logs with 100 MiB single-generation rotation."
     },
     {
       "repo": "galaxy-io/filament",
