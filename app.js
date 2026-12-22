@@ -119,7 +119,7 @@
     });
   }
 
-  fetch('portfolio.json')
+  fetch('portfolio.json', { cache: 'no-cache' })
     .then(r => r.json())
     .then(data => {
       renderCaseStudies(data.caseStudies || []);
