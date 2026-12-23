@@ -287,6 +287,21 @@
       "summary": "Reap orphaned worker-dispatch runs without false-positive probes, guard shared cgroup CPU delta cursors across overlapping runs, and map continuous CLI cancel to StreamStopped."
     },
     {
+      "repo": "galaxy-io/filament",
+      "repoUrl": "https://github.com/galaxy-io/filament",
+      "stars": "0.4k",
+      "pr": "#785",
+      "prUrl": "https://github.com/galaxy-io/filament/pull/785",
+      "status": "Merged",
+      "language": "Go / YAML",
+      "categories": [
+        "databases",
+        "go",
+        "systems"
+      ],
+      "summary": "Add Twilio SendGrid v3 source connector with US/EU regional host selection, incremental suppression primary-key deduplication over 300s overlap windows, and X-RateLimit-Reset throttling."
+    },
+    {
       "repo": "ConduitIO/conduit",
       "repoUrl": "https://github.com/ConduitIO/conduit",
       "stars": "0.6k",
