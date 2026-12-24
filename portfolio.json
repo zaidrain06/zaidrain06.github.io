@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-24",
   "profile": {
     "name": "Ömer Said Yağmur",
     "preferredName": "Said",
@@ -47,13 +47,13 @@
     {
       "repo": "duckdb/duckdb",
       "stars": "43.9k",
-      "prNumber": 28563,
-      "prUrl": "https://github.com/duckdb/duckdb/pull/28563",
+      "prNumber": 30386,
+      "prUrl": "https://github.com/duckdb/duckdb/pull/30386",
       "language": "C++",
       "domain": "Analytical Query Engine",
-      "title": "Analytical Query Engine Fixes: Nested List Predicates (#28563) & Subquery Aggregate Collation (#30386)",
-      "problem": "Evaluating contains(list_column, '') returned false positives on lists without empty strings (#28563), and MinMaxUsesCollation unconditionally cloned uncollated STRUCT/LIST/ARRAY arguments containing BoundSubqueryExpression (#30386).",
-      "solution": "Fixed nested list empty-string matching (#28563) and added recursive unaliased child-type collation inspection in MinMaxUsesCollation (#30386), both merged by DuckDB Co-Founder Mark Raasveldt."
+      "title": "Analytical Engine & Storage Fixes: Subquery Collation (#30386), Windows FileLogSink (#30385) & Nested Lists (#28563)",
+      "problem": "Evaluating contains(list_column, '') returned false positives (#28563), MinMaxUsesCollation cloned uncollated composite types containing BoundSubqueryExpression (#30386), and Windows FileLogSink blocked concurrent readers on active log files (#30385).",
+      "solution": "Fixed nested list empty-string matching (#28563), added recursive unaliased child-type collation inspection (#30386), and enabled shared concurrent reads on active Windows FileLogSink handles (#30385) across 3 upstream C++ merges."
     },
     {
       "repo": "GreptimeTeam/greptimedb",
@@ -131,6 +131,20 @@
         "rust-cpp"
       ],
       "summary": "Recursively inspect unaliased STRUCT, TUPLE, LIST, and ARRAY child types in MinMaxUsesCollation so uncollated nested expressions containing subqueries do not clone BoundSubqueryExpression."
+    },
+    {
+      "repo": "duckdb/duckdb",
+      "repoUrl": "https://github.com/duckdb/duckdb",
+      "stars": "43.9k",
+      "pr": "#30385",
+      "prUrl": "https://github.com/duckdb/duckdb/pull/30385",
+      "status": "Merged",
+      "language": "C++",
+      "categories": [
+        "databases",
+        "rust-cpp"
+      ],
+      "summary": "Allow concurrent reads of active log files on Windows in FileLogSink by preserving existing file state with shared read locks."
     },
     {
       "repo": "duckdb/duckdb",
