@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero-Postgres Forensics on 8 KB Heap Pages &amp; WAL Segments — Inside pgwalvet (Rust)</title>
+  <meta name="description" content="Implementing PostgreSQL 16's 32-lane SIMD FNV-1a data checksum, MVCC/HOT tuple visibility, and Castagnoli CRC-32C WAL verification in pure Rust and WebAssembly." />
+  <meta property="og:title" content="Zero-Postgres Forensics on 8 KB Heap Pages &amp; WAL Segments — Inside pgwalvet (Rust)" />
+  <meta property="og:description" content="Byte-for-byte PostgreSQL 16 storage verification at 525.7 MiB/s without booting a Postgres server." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://zaidrain06.github.io/pgwalvet.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-mono">pgwalvet<span class="accent">.deepdive</span></div>
+      <div class="topbar-actions">
+        <a href="index.html" class="nav-link">← Portfolio</a>
+        <a href="https://zaidrain06.github.io/pgwalvet/" target="_blank" rel="noopener" class="nav-link">Live WASM Simulator ↗</a>
+        <a href="https://github.com/zaidrain06/pgwalvet" target="_blank" rel="noopener" class="nav-link">pgwalvet Repo ↗</a>
+        <button id="themeToggle" class="theme-btn" aria-label="Toggle color theme">◐</button>
+      </div>
+    </header>
+
+    <main>
+      <article class="engineering-article">
+        <header class="article-header">
+          <h1>Zero-Postgres Forensics on 8 KB Heap Pages &amp; WAL Segments</h1>
+          <p class="article-lead">32-Lane SIMD FNV-1a Checksums, MVCC/HOT Tuple Geometry &amp; Castagnoli CRC-32C Verification in Pure Rust</p>
+        </header>
+
+        <section>
+          <h2>Why Storage-Time Incident Forensics Breaks Without a Server</h2>
+          <p>When a production PostgreSQL cluster suffers an EBS/NVMe torn write, an archival backup triggers a checksum mismatch, or a hot table balloons to 3&times; its expected disk footprint, the standard diagnostic toolkit (<code>pageinspect</code>, <code>pg_waldump</code>, <code>pg_checksums</code>) assumes two luxuries:</p>
+          <ol>
+            <li>You have an exact major-version PostgreSQL binary environment installed on the forensic machine, and</li>
+            <li>For tuple-level MVCC/HOT inspection (<code>heap_page_items</code>), the corrupted relation can actually be mounted inside a running instance without tripping <code>ERROR: invalid page in block N</code>.</li>
+          </ol>
+          <p><strong><code>pgwalvet</code></strong> eliminates both dependencies: a zero-C, zero-Postgres Rust crate and single binary (compiled simultaneously to native CLI and <code>wasm32-unknown-unknown</code>) that decodes raw <code>base/&lt;db&gt;/&lt;relfilenode&gt;</code> heap files and 16 MiB <code>pg_wal</code> segments offline while emitting <code>text</code>, <code>json</code>, and <code>SARIF 2.1.0</code> diagnostics.</p>
+        </section>
+
+        <section>
+          <h2>Reproducing PostgreSQL 16&rsquo;s Exact 32-Lane SIMD FNV-1a Checksum (<code>WV002</code>)</h2>
+          <p>PostgreSQL does not use standard CRC32 or SHA for 8 KB data page checksums. Inside <code>src/include/storage/checksum_impl.h</code>, Postgres splits the 8,192-byte page (with bytes <code>8..10</code>, <code>pd_checksum</code>, zeroed out prior to hashing) into a <code>64 &times; 32</code> matrix of 32-bit little-endian unsigned integers so modern CPUs can vectorize 32 parallel FNV-1a lanes without inter-lane data dependencies:</p>
+          <pre class="mono">
+// Per-lane round (64 iterations across 32 u32 lanes = 8,192 bytes):
+tmp = sums[j] ^ word;
+sums[j] = tmp.wrapping_mul(0x0100_0193) ^ (tmp &gt;&gt; 17);
+
+// Two post-matrix zero-word mixing rounds per lane, XOR fold + block number mix:
+// After 2 zero rounds on each sums[0..32]:
+let folded = sums.into_iter().fold(0u32, |acc, s| acc ^ s) ^ block_number;
+let pd_checksum = ((folded % 65535) + 1) as u16;
+          </pre>
+          <p>Mixing <code>block_number</code> into the folded accumulator guarantees that a valid 8 KB block misplaced at the wrong file offset by a storage controller is caught immediately. Returning <code>(folded % 65535) + 1</code> reserves <code>0x0000</code> exclusively for uninitialized or checksum-disabled clusters.</p>
+        </section>
+
+        <section>
+          <h2>MVCC Hint Bits vs. Physical Heap Reality (<code>WV003–WV005</code>)</h2>
+          <p>Decoding <code>PageHeaderData</code> (24 bytes), the <code>ItemIdData</code> line-pointer array (<code>lp_off: 15</code>, <code>lp_flags: 2</code>, <code>lp_len: 15</code>), and each 23-byte <code>HeapTupleHeaderData</code> reveals an important distinction between physical bytes on disk and MVCC visibility:</p>
+          <ul>
+            <li><strong>Updated Pre-Images &amp; HOT Chains:</strong> When an <code>UPDATE</code> creates a new tuple version (especially a Heap-Only Tuple where <code>HEAP_HOT_UPDATED = 0x4000</code> is set on the old tuple and <code>HEAP_ONLY_TUPLE = 0x8000</code> on the successor), <code>t_ctid</code> points forward (<code>ctid_offset != item_number</code>), proving the old tuple version is superseded once the updating transaction commits.</li>
+            <li><strong>Lazy Hint Bits on Fresh <code>DELETE</code>s:</strong> In PostgreSQL, <code>DELETE</code> writes the deleting XID into <code>t_xmax</code>, sets <code>HEAP_KEYS_UPDATED</code> in <code>t_infomask2</code>, and leaves <code>t_ctid</code> self-referential—<em>without</em> immediately setting <code>HEAP_XMAX_COMMITTED (0x0400)</code> until a subsequent reader visits the page and consults <code>pg_xact</code> (CLOG). Because an offline binary inspector has no CLOG file, <code>pgwalvet</code> classifies unhinted non-zero <code>xmax</code> deletes separately as <code>InFlightOrUnhinted</code> rather than guessing whether the deleting XID committed or aborted.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Empirical Verification Against Real PostgreSQL 16.16 Disk Files</h2>
+          <p>To verify byte-level accuracy and throughput, we initialized a fresh PostgreSQL 16.16 cluster with <code>initdb --data-checksums</code>, created an OLTP table with <code>fillfactor = 80</code>, executed <code>100,000 INSERT</code>s, <code>25,000</code> HOT-eligible <code>UPDATE</code>s, <code>35,000 DELETE</code>s (with <code>autovacuum = off</code>), and forced a <code>CHECKPOINT</code>.</p>
+
+          <div class="table-wrap" style="margin: 16px 0;">
+            <table class="contrib-table">
+              <thead>
+                <tr>
+                  <th>Metric / Invariant</th>
+                  <th>PostgreSQL 16 (<code>pageinspect</code> / <code>pg_checksums</code>)</th>
+                  <th><code>pgwalvet v0.1.0</code> (Offline Binary Scan)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Relation Size &amp; 8 KB Blocks</td>
+                  <td><code>22,110,208 B</code> (<code>2,699</code> blocks)</td>
+                  <td><code>22,110,208 B</code> (<code>2,699</code> blocks) &mdash; <strong>Exact Match</strong></td>
+                </tr>
+                <tr>
+                  <td>Data Checksum Verification</td>
+                  <td><code>2,699 / 2,699</code> valid (<code>0</code> bad; Blk 0 = <code>0x55ff</code>, Blk 42 = <code>0x2b16</code>)</td>
+                  <td><code>2,699 / 2,699</code> valid (Blk 0 = <code>22015 / 0x55ff</code>, Blk 42 = <code>11030 / 0x2b16</code>)</td>
+                </tr>
+                <tr>
+                  <td>Line Pointers (<code>LP_NORMAL</code> + <code>LP_REDIRECT</code>)</td>
+                  <td><code>124,992</code> normal + <code>8</code> HOT redirects = <code>125,000</code></td>
+                  <td><code>125,000</code> total line pointers (<code>8</code> redirects) &mdash; <strong>Exact Match</strong></td>
+                </tr>
+                <tr>
+                  <td><code>HEAP_HOT_UPDATED</code> / <code>HEAP_ONLY_TUPLE</code></td>
+                  <td><code>6,248</code> HOT-updated / <code>6,256</code> heap-only</td>
+                  <td><code>6,248</code> HOT-updated / <code>6,256</code> heap-only &mdash; <strong>Exact Match</strong></td>
+                </tr>
+                <tr>
+                  <td>22.1 MB Heap Scan Throughput</td>
+                  <td>Requires running Postgres + buffer pool</td>
+                  <td><strong><code>253.09 ms</code> median (<code>83.3 MiB/s</code>)</strong>, zero server</td>
+                </tr>
+                <tr>
+                  <td>16.0 MiB <code>pg_wal</code> Segment (<code>0xD113</code>)</td>
+                  <td><code>2,048</code> WAL pages</td>
+                  <td><strong><code>90,475 / 90,475</code> Castagnoli CRC-32C valid in <code>30.44 ms</code> (<code>525.7 MiB/s</code>)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <h2>Interactive Rust &rarr; WebAssembly 8 KB Memory Grid</h2>
+          <p>The exact same <code>pgwalvet-core</code> crate compiles to <code>pgwalvet_wasm.wasm</code> (<code>134 KB</code>) with zero JavaScript fallback parsers. You can inspect real PostgreSQL 16 heap pages, flip a single bit to watch <code>WV002</code> catch silent corruption, or drag-and-drop your own <code>.page</code> / <code>.wal</code> binary directly in the browser:</p>
+          <p>
+            <a href="https://zaidrain06.github.io/pgwalvet/" target="_blank" rel="noopener"><strong>Launch Interactive 8 KB Heap Page &amp; WAL Memory Grid Simulator &nearr;</strong></a>
+            &nbsp;&middot;&nbsp;
+            <a href="https://github.com/zaidrain06/pgwalvet" target="_blank" rel="noopener"><strong>View Source &amp; v0.1.0 Releases on GitHub &nearr;</strong></a>
+          </p>
+        </section>
+
+        <section class="contact-banner">
+          <div>
+            <h2>Database &amp; Storage Systems Engineering</h2>
+            <p>Available for async-first B2B PostgreSQL, Rust, Go &amp; C++ database engineering contracts.</p>
+          </div>
+          <div class="contact-actions">
+            <a href="mailto:omersaidyagmur@gmail.com" class="btn btn-primary">omersaidyagmur@gmail.com</a>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div>&copy; <span id="year"></span> &Ouml;mer Said Ya&#287;mur &middot; Software &amp; Database Engineering</div>
+      <div class="footer-links">
+        <a href="https://github.com/zaidrain06" target="_blank" rel="noopener">GitHub</a>
+        <span>&middot;</span>
+        <a href="mailto:omersaidyagmur@gmail.com">omersaidyagmur@gmail.com</a>
+        <span>&middot;</span>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      const btn = document.getElementById('themeToggle');
+      const html = document.documentElement;
+      const saveTheme = (theme) => {
+        html.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+      };
+      const currentTheme = localStorage.getItem('theme') || 'dark';
+      saveTheme(currentTheme);
+      btn.onclick = () => saveTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      document.getElementById('year').textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>

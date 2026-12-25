@@ -78,7 +78,7 @@
         </section>
 
         <section>
-          <h2>Drop-In GitHub Action (v0.3.2)</h2>
+          <h2>Drop-In GitHub Action (v0.4.0)</h2>
           <p>Integration is handled via a GitHub Action that provides inline PR annotations and SARIF output for GitHub Code Scanning:</p>
           <pre class="mono">
 name: Schema Audit
@@ -88,7 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: zaidrain06/pglockvet@v0.3.2
+      - uses: zaidrain06/pglockvet@v0.4.0
         with:
           paths: ./migrations
           catalog: ./db/catalog.json
@@ -101,8 +101,8 @@ jobs:
         </section>
 
         <section>
-          <h2>Open Source &amp; Rule Coverage (v0.3.2)</h2>
-          <p><code>pglockvet</code> is released under the MIT license and covers static DDL rules <code>PG001–PG011</code> (including <code>ATTACH PARTITION</code> lock validation and table trigger lock checks) alongside read-only live catalog checks <code>CAT001–CAT006</code> (including <code>int4</code> vs. <code>int8</code> foreign-key integer width mismatches).</p>
+          <h2>Open Source &amp; Rule Coverage (v0.4.0)</h2>
+          <p><code>pglockvet</code> is released under the MIT license and covers static DDL rules <code>PG001–PG011</code> (including <code>ATTACH PARTITION</code> lock validation and table trigger lock checks) alongside read-only live catalog checks <code>CAT001–CAT006</code> (including <code>int4</code> vs. <code>int8</code> foreign-key integer width mismatches) and a client-side <a href="https://zaidrain06.github.io/pglockvet/" target="_blank" rel="noopener">Go &rarr; WebAssembly Lock Queue Simulator ↗</a>.</p>
           <p>Explore the source and comparison notes at <a href="https://github.com/zaidrain06/pglockvet" target="_blank" rel="noopener">github.com/zaidrain06/pglockvet</a>.</p>
         </section>
 

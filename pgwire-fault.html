@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why L4 TCP Chaos Proxies Break Pooled Postgres — L7 pgwire v3 Fault Injection with pgwire-fault</title>
+  <meta name="description" content="Injecting deterministic SQLSTATE 40001/40P01/57P01 errors across PostgreSQL Extended Query pipelines without corrupting ReadyForQuery ('Z') socket framing." />
+  <meta property="og:title" content="Why L4 TCP Chaos Proxies Break Pooled Postgres — L7 pgwire v3 Fault Injection with pgwire-fault" />
+  <meta property="og:description" content="Async Rust + Tokio L7 PostgreSQL v3 chaos proxy benchmarked against real PostgreSQL 16.16." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://zaidrain06.github.io/pgwire-fault.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-mono">pgwire-fault<span class="accent">.deepdive</span></div>
+      <div class="topbar-actions">
+        <a href="index.html" class="nav-link">← Portfolio</a>
+        <a href="https://zaidrain06.github.io/pgwire-fault/" target="_blank" rel="noopener" class="nav-link">Live WASM Simulator ↗</a>
+        <a href="https://github.com/zaidrain06/pgwire-fault" target="_blank" rel="noopener" class="nav-link">pgwire-fault Repo ↗</a>
+        <button id="themeToggle" class="theme-btn" aria-label="Toggle color theme">◐</button>
+      </div>
+    </header>
+
+    <main>
+      <article class="engineering-article">
+        <header class="article-header">
+          <h1>Why L4 TCP Chaos Proxies Cannot Test PostgreSQL Retry Loops</h1>
+          <p class="article-lead">Protocol-Synchronized L7 <code>pgwire</code> v3 Fault Injection in Async Rust &amp; Tokio</p>
+        </header>
+
+        <section>
+          <h2>The Gap Between L4 Packet Drops and Real Database Failures</h2>
+          <p>Most backend services claim to survive database turbulence via transaction retry wrappers or connection poolers (<code>pgxpool</code>, <code>deadpool-postgres</code>, <code>PgBouncer</code>, <code>SQLAlchemy</code>). Yet in integration testing, teams usually reach for Layer-4 TCP chaos proxies (<code>toxiproxy</code>, <code>tc netem</code>), which can only delay bytes or sever TCP sockets.</p>
+          <p>In production PostgreSQL, the hardest outages are <strong>Layer-7 protocol events</strong> rather than clean TCP resets:</p>
+          <ul>
+            <li><code>SQLSTATE 40001</code> (<code>serialization_failure</code>) and <code>40P01</code> (<code>deadlock_detected</code>) returned mid-transaction over a healthy, long-lived pooled connection,</li>
+            <li><code>SQLSTATE 57P01</code> (<code>admin_shutdown</code>) during cloud maintenance failovers,</li>
+            <li><strong>In-doubt <code>COMMIT</code> drops (<code>08006</code>):</strong> the TCP connection vanishes after the client writes <code>COMMIT</code>, leaving naive retry wrappers at risk of double-charging or duplicating non-idempotent writes,</li>
+            <li><strong>Arbitrary TCP frame fragmentation:</strong> middleboxes splitting multi-message Extended Query pipelines across irregular byte boundaries.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Extended Query Buffering &amp; The <code>ReadyForQuery ('Z')</code> Invariant</h2>
+          <p>Modern drivers (<code>tokio-postgres</code>, <code>pgx</code>, <code>psycopg3</code>, JDBC) rarely send Simple <code>Query ('Q')</code> messages for parameterized SQL. Instead, they pipeline four Frontend v3 frames in a single burst before awaiting a response:</p>
+          <pre class="mono">
+Frontend  --&gt;  Parse ('P')  +  Bind ('B')  +  Describe ('D')  +  Execute ('E')  +  Sync ('S')
+Backend   &lt;--  ErrorResponse ('E', SQLSTATE="40001")  +  ReadyForQuery ('Z', tx_status='E' or 'I')
+          </pre>
+          <p>If an L7 proxy intercepts <code>Parse ('P')</code> and emits an <code>ErrorResponse ('E')</code> prematurely without draining the rest of the pipeline through <code>Sync ('S')</code>—or if it forwards half the batch upstream—the client and server state machines permanently desynchronize, poisoning the connection in the pool.</p>
+          <p><strong><code>pgwire-fault</code></strong> buffers Extended Query pipelines atomically until <code>Sync ('S')</code> (or <code>Flush ('H')</code>), evaluates deterministic regex/verb/cadence rules (<code>every_n</code>, <code>max_fires</code>), withholds the intercepted batch from upstream Postgres, and replies with a wire-authentic <code>ErrorResponse ('E')</code> followed immediately by <code>ReadyForQuery ('Z')</code> preserving the session&rsquo;s exact transaction indicator (<code>'I'</code> idle vs. <code>'E'</code> failed transaction block awaiting <code>ROLLBACK</code>).</p>
+        </section>
+
+        <section>
+          <h2>Empirical Benchmark Against Live PostgreSQL 16.16 (1,250 Transactions)</h2>
+          <p>We ran 5 end-to-end scenarios (<code>250</code> parameterized Extended-Query <code>BEGIN &rarr; UPDATE &rarr; COMMIT</code> transactions each) using <code>tokio-postgres</code> through <code>pgwire-fault</code> against a live PostgreSQL 16.16 instance, then verified post-chaos socket synchronization (<code>SELECT 42::bigint</code> on the same socket):</p>
+
+          <div class="table-wrap" style="margin: 16px 0;">
+            <table class="contrib-table">
+              <thead>
+                <tr>
+                  <th>Scenario (250 Extended-Query TXs)</th>
+                  <th>Committed / Failed</th>
+                  <th>Retries / Reconnects</th>
+                  <th>Latency (p50 / p99)</th>
+                  <th>Post-Chaos Socket Sync</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. Baseline L7 Passthrough (<code>0</code> faults)</td>
+                  <td><code>250 / 0</code> (<code>100%</code>)</td>
+                  <td><code>0 / 0</code></td>
+                  <td><code>0.28 ms / 1.25 ms</code></td>
+                  <td><strong><code>true</code> (Healthy)</strong></td>
+                </tr>
+                <tr>
+                  <td>2. <code>20%</code> <code>SQLSTATE 40001</code> &mdash; Naive Client (<code>0</code> retries)</td>
+                  <td><code>200 / 50</code> (<code>80%</code>)</td>
+                  <td><code>0 / 0</code></td>
+                  <td><code>0.27 ms / 0.79 ms</code></td>
+                  <td><strong><code>true</code> (Healthy)</strong></td>
+                </tr>
+                <tr>
+                  <td>3. <code>20%</code> <code>SQLSTATE 40001</code> &mdash; Same-Socket Bounded Retry (max 3)</td>
+                  <td><strong><code>250 / 0</code> (<code>100%</code>)</strong></td>
+                  <td><code>62</code> retries / <strong><code>0</code> reconnects</strong></td>
+                  <td><code>0.69 ms / 3.69 ms</code></td>
+                  <td><strong><code>true</code> (Healthy)</strong></td>
+                </tr>
+                <tr>
+                  <td>4. <code>SQLSTATE 57P01</code> <code>admin_shutdown</code> + Socket Drop</td>
+                  <td><strong><code>250 / 0</code> (<code>100%</code>)</strong></td>
+                  <td><code>10</code> retries / <code>10</code> reconnects</td>
+                  <td><code>0.42 ms / 6.71 ms</code></td>
+                  <td><strong><code>true</code> (Healthy)</strong></td>
+                </tr>
+                <tr>
+                  <td>5. Continuous 5-Byte TCP Packet Fragmentation (<code>250</code> batches)</td>
+                  <td><strong><code>250 / 0</code> (<code>100%</code>)</strong></td>
+                  <td><code>0 / 0</code></td>
+                  <td><code>0.47 ms / 1.52 ms</code></td>
+                  <td><strong><code>true</code> (Healthy)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Key Takeaway (Row 3):</strong> Even under a severe <code>20%</code> serialization conflict rate (<code>62</code> injected <code>40001</code> faults across initial attempts and retries), bounded backoff recovered <strong><code>250 / 250</code> transactions with zero TCP reconnects</strong> because <code>pgwire-fault</code> preserved <code>ReadyForQuery ('Z')</code> framing on the single pooled connection.</p>
+        </section>
+
+        <section>
+          <h2>Interactive Rust &rarr; WebAssembly Wire-Frame &amp; Pool Simulator</h2>
+          <p>The shared <code>pgwire-fault-core</code> codec compiles directly to <code>pgwire_fault_wasm.wasm</code> (<code>233 KB</code>) to let you step through real v3 wire hex frames (<code>tag + big-endian i32 length + C-string error fields</code>) and test pool retry policies in the browser:</p>
+          <p>
+            <a href="https://zaidrain06.github.io/pgwire-fault/" target="_blank" rel="noopener"><strong>Launch Interactive pgwire v3 Wire-Frame &amp; Pool Retry Simulator &nearr;</strong></a>
+            &nbsp;&middot;&nbsp;
+            <a href="https://github.com/zaidrain06/pgwire-fault" target="_blank" rel="noopener"><strong>View Source &amp; v0.1.0 Releases on GitHub &nearr;</strong></a>
+          </p>
+        </section>
+
+        <section class="contact-banner">
+          <div>
+            <h2>Distributed Systems &amp; Database Engineering</h2>
+            <p>Available for async-first B2B Rust, Go, PostgreSQL &amp; backend infrastructure contracts.</p>
+          </div>
+          <div class="contact-actions">
+            <a href="mailto:omersaidyagmur@gmail.com" class="btn btn-primary">omersaidyagmur@gmail.com</a>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div>&copy; <span id="year"></span> &Ouml;mer Said Ya&#287;mur &middot; Software &amp; Database Engineering</div>
+      <div class="footer-links">
+        <a href="https://github.com/zaidrain06" target="_blank" rel="noopener">GitHub</a>
+        <span>&middot;</span>
+        <a href="mailto:omersaidyagmur@gmail.com">omersaidyagmur@gmail.com</a>
+        <span>&middot;</span>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      const btn = document.getElementById('themeToggle');
+      const html = document.documentElement;
+      const saveTheme = (theme) => {
+        html.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+      };
+      const currentTheme = localStorage.getItem('theme') || 'dark';
+      saveTheme(currentTheme);
+      btn.onclick = () => saveTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      document.getElementById('year').textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
