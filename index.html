@@ -75,16 +75,17 @@
 
       <section class="section" id="tooling">
         <div class="section-head">
-          <h2>Authored Open-Source Tooling</h2>
-          <p>Original database engineering utilities built from scratch for zero-downtime PostgreSQL operations.</p>
+          <h2>Authored Open-Source Tooling — PostgreSQL &amp; Distributed Systems Suite</h2>
+          <p>Three complementary database engineering tools covering PostgreSQL across Migration-Time (DDL lock queues), Storage-Time (8 KB binary heap/WAL internals), and Runtime/Wire-Time (L7 <code>pgwire</code> v3 chaos &amp; pool recovery)—each running its real Go or Rust engine in the browser via WebAssembly.</p>
         </div>
+        <div style="display:flex; flex-direction:column; gap:18px;">
         <article class="case-card">
           <div>
             <div class="case-top">
-              <span class="case-repo">zaidrain06/pglockvet · v0.4.0</span>
+              <span class="case-repo">01 · MIGRATION-TIME · zaidrain06/pglockvet · v0.4.0</span>
               <div class="case-tags">
                 <span class="tag">Go</span>
-                <span class="tag">PostgreSQL</span>
+                <span class="tag">PostgreSQL DDL</span>
                 <span class="tag">WebAssembly</span>
                 <span class="tag">SARIF 2.1.0</span>
                 <span class="tag">GitHub Action</span>
@@ -112,6 +113,63 @@
             </a>
           </div>
         </article>
+
+        <article class="case-card">
+          <div>
+            <div class="case-top">
+              <span class="case-repo">02 · STORAGE-TIME · zaidrain06/pgwalvet · v0.1.0</span>
+              <div class="case-tags">
+                <span class="tag">Rust (100%)</span>
+                <span class="tag">PostgreSQL 8KB Pages &amp; WAL</span>
+                <span class="tag">SIMD FNV-1a &amp; CRC-32C</span>
+                <span class="tag">WebAssembly</span>
+                <span class="tag">SARIF 2.1.0</span>
+                <span class="tag" style="color:var(--green);border-color:var(--green);">CI Passing ✓</span>
+              </div>
+            </div>
+            <h3>pgwalvet — Binary PostgreSQL 8 KB Heap Page, Data Checksum, MVCC/HOT &amp; WAL Segment Inspector</h3>
+            <p class="case-detail"><strong>Why It Exists:</strong> Inspecting torn pages, silent storage bit-rot, dead-tuple bloat, or broken WAL LSN chains during incident forensics normally requires booting a matching PostgreSQL server version with <code>pageinspect</code> and <code>pg_waldump</code> installed.</p>
+            <p class="case-detail"><strong>Capabilities:</strong> Zero-Postgres pure-Rust binary parser implementing PostgreSQL 16&rsquo;s exact 32-lane SIMD FNV-1a 8 KB data checksum + <code>blkno</code> fold (<code>WV002</code>), <code>PageHeaderData</code> geometry (<code>WV003</code>), <code>ItemIdData</code> line-pointer validation (<code>WV004</code>), <code>HeapTupleHeaderData</code> MVCC <code>xmin/xmax/ctid/t_infomask</code> &amp; HOT-chain/dead-tuple bloat metrics (<code>WV005</code>), and <code>pg_wal</code> segment <code>XLogPageHeaderData</code> (PG 13–18 magic) + <code>XLogRecord</code> Castagnoli CRC-32C &amp; <code>xl_prev</code> LSN chain audits (<code>WV101–WV104</code>). Verified byte-for-byte against real <code>initdb --data-checksums</code> PostgreSQL 16 disk artifacts and <code>proptest</code> fuzz suites.</p>
+            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">cargo install --git https://github.com/zaidrain06/pgwalvet pgwalvet-cli   # CLI + text / json / SARIF 2.1.0</p>
+          </div>
+          <div class="case-links-row" style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+            <a class="case-link" href="https://zaidrain06.github.io/pgwalvet/" target="_blank" rel="noopener" style="font-weight:600;">
+              Launch Interactive Rust→WASM 8KB Memory Grid &amp; MVCC/WAL Simulator ↗
+            </a>
+            <a class="case-link" href="https://github.com/zaidrain06/pgwalvet" target="_blank" rel="noopener">
+              View Repository &amp; Releases on GitHub ↗
+            </a>
+          </div>
+        </article>
+
+        <article class="case-card">
+          <div>
+            <div class="case-top">
+              <span class="case-repo">03 · RUNTIME / WIRE-TIME · zaidrain06/pgwire-fault · v0.1.0</span>
+              <div class="case-tags">
+                <span class="tag">Rust (100%)</span>
+                <span class="tag">Tokio Async TCP</span>
+                <span class="tag">pgwire v3 Codec</span>
+                <span class="tag">Chaos Proxy</span>
+                <span class="tag">WebAssembly</span>
+                <span class="tag" style="color:var(--green);border-color:var(--green);">CI Passing ✓</span>
+              </div>
+            </div>
+            <h3>pgwire-fault — Async L7 PostgreSQL v3 Wire-Protocol Chaos Proxy &amp; Connection-Pool Resilience Simulator</h3>
+            <p class="case-detail"><strong>Why It Exists:</strong> L4 TCP proxies (<code>toxiproxy</code>, <code>tc netem</code>) can drop bytes or add latency, but cannot speak PostgreSQL v3 wire framing to inject authentic mid-transaction SQLSTATE errors while keeping the pooled socket protocol-synchronized with <code>ReadyForQuery ('Z')</code>.</p>
+            <p class="case-detail"><strong>Capabilities:</strong> Parses Frontend/Backend v3 frames (<code>SSLRequest</code> downgrade, <code>StartupMessage</code>, Simple <code>Query 'Q'</code>, Extended Query <code>Parse 'P'</code> / <code>Bind 'B'</code> / <code>Execute 'E'</code> / <code>Sync 'S'</code> batch buffering) to deterministically inject <code>ErrorResponse</code> frames (<code>40001</code> <code>serialization_failure</code>, <code>40P01</code> <code>deadlock_detected</code>, <code>57P01</code> <code>admin_shutdown</code>, <code>53300</code> <code>too_many_connections</code>), mid-<code>COMMIT</code> <code>08006</code> in-doubt drops, latency jitter, and arbitrary TCP packet fragmentation (<code>split_tcp_packet</code>). Verified end-to-end against live <code>postgres:16</code> in CI.</p>
+            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">pgwire-fault --listen 127.0.0.1:15432 --upstream 127.0.0.1:5432 --config rules.json</p>
+          </div>
+          <div class="case-links-row" style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+            <a class="case-link" href="https://zaidrain06.github.io/pgwire-fault/" target="_blank" rel="noopener" style="font-weight:600;">
+              Launch Interactive Rust→WASM Wire-Frame &amp; Pool Retry Simulator ↗
+            </a>
+            <a class="case-link" href="https://github.com/zaidrain06/pgwire-fault" target="_blank" rel="noopener">
+              View Repository &amp; Releases on GitHub ↗
+            </a>
+          </div>
+        </article>
+        </div>
       </section>
 
       <section class="section" id="case-studies">
@@ -206,6 +264,6 @@
     </footer>
   </div>
 
-  <script src="app.js?v=20261224"></script>
+  <script src="app.js?v=20261226"></script>
 </body>
 </html>
