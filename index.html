@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
@@ -77,7 +77,7 @@
       <section class="section" id="tooling">
         <div class="section-head">
           <h2>Authored Open-Source Tooling — PostgreSQL &amp; Distributed Systems Suite</h2>
-          <p>Three complementary database engineering tools covering PostgreSQL across Migration-Time (DDL lock queues), Storage-Time (8 KB binary heap/WAL internals), and Runtime/Wire-Time (L7 <code>pgwire</code> v3 chaos &amp; pool recovery)—each running its real Go or Rust engine in the browser via WebAssembly.</p>
+          <p>Four complementary database engineering tools covering PostgreSQL across Migration-Time (DDL lock queues), Storage-Time (8 KB binary heap/WAL internals), Runtime/Wire-Time (L7 <code>pgwire</code> v3 chaos &amp; pool recovery), and Query-Time (<code>EXPLAIN ANALYZE/BUFFERS</code> execution &amp; spill profiling)—each running its real Go or Rust engine in the browser via WebAssembly.</p>
         </div>
         <div style="display:flex; flex-direction:column; gap:18px;">
         <article class="case-card">
@@ -178,6 +178,34 @@
             </a>
           </div>
         </article>
+
+        <article class="case-card">
+          <div>
+            <div class="case-top">
+              <span class="case-repo">04 · QUERY-TIME · zaidrain06/pgplanvet · v0.1.0</span>
+              <div class="case-tags">
+                <span class="tag">Rust (100%)</span>
+                <span class="tag">EXPLAIN (ANALYZE, BUFFERS)</span>
+                <span class="tag">Flame Tree &amp; Spill Profiler</span>
+                <span class="tag">WebAssembly</span>
+                <span class="tag">SARIF 2.1.0</span>
+                <span class="tag" style="color:var(--green);border-color:var(--green);">CI Passing ✓</span>
+              </div>
+            </div>
+            <h3>pgplanvet — PostgreSQL EXPLAIN (ANALYZE, BUFFERS, WAL, FORMAT JSON) Execution Auditor &amp; Flame-Tree Simulator</h3>
+            <p class="case-detail"><strong>Why It Exists:</strong> Raw PostgreSQL <code>EXPLAIN (ANALYZE, BUFFERS)</code> JSON dumps bury root-cause bottlenecks inside cumulative parent loop counters—masking leaf cardinality skews, multi-batch hash/sort disk spills, lossy TID bitmap degradations, and stale visibility-map heap fetches.</p>
+            <p class="case-detail"><strong>Capabilities:</strong> Zero-Postgres pure-Rust analyzer computing per-operator exclusive execution time (<code>actual_total_time &times; loops &minus; non_initplan_children</code>), rolled-up 8 KB buffer cache hit/read/temp-spill footprints, and automated rules <code>PV001–PV008</code> (cardinality skew, external disk sort &amp; multi-batch hash spills, <code>&ge;90%</code> late filter discards, correlated nested-loop/SubPlan fanout, stale-VM <code>Index Only Scan</code> heap fetches, buffer cache read thrashing, and lossy bitmap rechecks) with concrete SQL remediations and <code>SARIF 2.1.0</code> CI output.</p>
+            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">psql "$DATABASE_URL" -Atq -c "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT ..." | pgplanvet --format sarif -</p>
+          </div>
+          <div class="case-links-row" style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+            <a class="case-link" href="https://zaidrain06.github.io/pgplanvet/" target="_blank" rel="noopener" style="font-weight:600;">
+              Launch Interactive Rust→WASM Execution Flame Tree &amp; Buffer Simulator ↗
+            </a>
+            <a class="case-link" href="https://github.com/zaidrain06/pgplanvet" target="_blank" rel="noopener">
+              View Repository &amp; Releases on GitHub ↗
+            </a>
+          </div>
+        </article>
         </div>
       </section>
 
@@ -191,7 +219,7 @@
 
       <section class="section" id="work">
         <div class="section-head">
-          <h2>Verified Upstream Contributions <span id="totalBadge" class="count-badge">24</span></h2>
+          <h2>Verified Upstream Contributions <span id="totalBadge" class="count-badge">25</span></h2>
           <p>Every entry links directly to the public upstream pull request merged or credited by core maintainers.</p>
         </div>
 
