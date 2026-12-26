@@ -56,6 +56,17 @@
       "solution": "Fixed nested list empty-string matching (#28563), added recursive unaliased child-type collation inspection (#30386), and enabled shared concurrent reads on active Windows FileLogSink handles (#30385) across 3 upstream C++ merges."
     },
     {
+      "repo": "paradedb/paradedb",
+      "stars": "9.6k",
+      "prNumber": 8210,
+      "prUrl": "https://github.com/paradedb/paradedb/pull/8210",
+      "language": "Rust",
+      "domain": "PostgreSQL Search Engine",
+      "title": "Preserve SQL Three-Valued NULL Semantics on Negated Indexed ltree Pushdown",
+      "problem": "Negating an indexed ltree ancestor predicate (NOT (path <@ 'Top')) in pg_search custom scan pushdown emitted an unguarded Tantivy must_not clause, returning NULL rows and violating PostgreSQL three-valued logic and RLS predicates.",
+      "solution": "Wrapped negated ltree prefix pushdowns with a ConstScore Exists guard in planner/src/postgres/customscan/qual_inspect.rs (backported to 0.28.x) so NULL rows evaluate to unknown and are excluded."
+    },
+    {
       "repo": "GreptimeTeam/greptimedb",
       "stars": "6.9k",
       "prNumber": 10710,
@@ -173,6 +184,20 @@
         "systems"
       ],
       "summary": "Preserve template exposedUrl toolName and original itemName across NVIDIA Run:ai control-plane workspace form round-trips."
+    },
+    {
+      "repo": "paradedb/paradedb",
+      "repoUrl": "https://github.com/paradedb/paradedb",
+      "stars": "9.6k",
+      "pr": "#8210",
+      "prUrl": "https://github.com/paradedb/paradedb/pull/8210",
+      "status": "Merged",
+      "language": "Rust",
+      "categories": [
+        "databases",
+        "rust-cpp"
+      ],
+      "summary": "Exclude NULL rows when negating indexed ltree <@ pushdown (NOT (path <@ ...)) in pg_search custom scan planner by pairing must_not with a ConstScore Exists guard."
     },
     {
       "repo": "GreptimeTeam/greptimedb",
