@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-28",
   "profile": {
     "name": "Ömer Said Yağmur",
     "preferredName": "Said",
@@ -184,6 +184,20 @@
         "systems"
       ],
       "summary": "Preserve template exposedUrl toolName and original itemName across NVIDIA Run:ai control-plane workspace form round-trips."
+    },
+    {
+      "repo": "AutoMQ/automq",
+      "repoUrl": "https://github.com/AutoMQ/automq",
+      "stars": "11.0k",
+      "pr": "#3863",
+      "prUrl": "https://github.com/AutoMQ/automq/pull/3863",
+      "status": "Merged",
+      "language": "Java",
+      "categories": [
+        "databases",
+        "systems"
+      ],
+      "summary": "Avoid evicting a newer replacement entry or leaking close() and totalSize accounting when a stale AsyncLRUCache value fails asynchronously in S3Stream."
     },
     {
       "repo": "paradedb/paradedb",
