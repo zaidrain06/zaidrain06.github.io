@@ -47,13 +47,13 @@
     {
       "repo": "duckdb/duckdb",
       "stars": "43.9k",
-      "prNumber": 30386,
-      "prUrl": "https://github.com/duckdb/duckdb/pull/30386",
+      "prNumber": 30883,
+      "prUrl": "https://github.com/duckdb/duckdb/pull/30883",
       "language": "C++",
       "domain": "Analytical Query Engine",
-      "title": "Analytical Engine & Storage Fixes: Subquery Collation (#30386), Windows FileLogSink (#30385) & Nested Lists (#28563)",
-      "problem": "Evaluating contains(list_column, '') returned false positives (#28563), MinMaxUsesCollation cloned uncollated composite types containing BoundSubqueryExpression (#30386), and Windows FileLogSink blocked concurrent readers on active log files (#30385).",
-      "solution": "Fixed nested list empty-string matching (#28563), added recursive unaliased child-type collation inspection (#30386), and enabled shared concurrent reads on active Windows FileLogSink handles (#30385) across 3 upstream C++ merges."
+      "title": "4 Upstream DuckDB C++ Merges: UnnestRewriter CTE Remap (#30883), Subquery Collation (#30386), Windows FileLogSink (#30385) & Nested Lists (#28563)",
+      "problem": "UnnestRewriter::RewriteCTECandidate dereferenced null and misbound domain CTE columns when upstream optimizers were disabled (#30883), MinMaxUsesCollation cloned uncollated composite types containing BoundSubqueryExpression (#30386), Windows FileLogSink blocked concurrent readers (#30385), and contains(list_column, '') returned false positives (#28563).",
+      "solution": "Guarded null candidates and remapped DELIM_GET/CTE bindings in UnnestRewriter (#30883), added recursive unaliased child-type collation inspection (#30386), enabled shared concurrent reads on active Windows FileLogSink handles (#30385), and fixed nested list empty-string matching (#28563) across 4 upstream C++ merges."
     },
     {
       "repo": "dragonflydb/dragonfly",
@@ -139,6 +139,20 @@
         "rust-cpp"
       ],
       "summary": "Fix signed Int64 overflow when computing fraction arithmetic in roundTimeConstant for high-precision DateTime64 constant folding."
+    },
+    {
+      "repo": "duckdb/duckdb",
+      "repoUrl": "https://github.com/duckdb/duckdb",
+      "stars": "43.9k",
+      "pr": "#30883",
+      "prUrl": "https://github.com/duckdb/duckdb/pull/30883",
+      "status": "Merged",
+      "language": "C++",
+      "categories": [
+        "databases",
+        "rust-cpp"
+      ],
+      "summary": "Guard null dereference and remap domain DELIM_GET / outer CTE column bindings in UnnestRewriter::RewriteCTECandidate when upstream optimizers are disabled."
     },
     {
       "repo": "duckdb/duckdb",
