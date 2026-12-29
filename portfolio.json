@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "profile": {
     "name": "Ömer Said Yağmur",
     "preferredName": "Said",
@@ -54,6 +54,17 @@
       "title": "Analytical Engine & Storage Fixes: Subquery Collation (#30386), Windows FileLogSink (#30385) & Nested Lists (#28563)",
       "problem": "Evaluating contains(list_column, '') returned false positives (#28563), MinMaxUsesCollation cloned uncollated composite types containing BoundSubqueryExpression (#30386), and Windows FileLogSink blocked concurrent readers on active log files (#30385).",
       "solution": "Fixed nested list empty-string matching (#28563), added recursive unaliased child-type collation inspection (#30386), and enabled shared concurrent reads on active Windows FileLogSink handles (#30385) across 3 upstream C++ merges."
+    },
+    {
+      "repo": "dragonflydb/dragonfly",
+      "stars": "32.1k",
+      "prNumber": 9030,
+      "prUrl": "https://github.com/dragonflydb/dragonfly/pull/9030",
+      "language": "C++",
+      "domain": "In-Memory Datastore Engine",
+      "title": "Preserve Redis Zero-Padding Semantics for Missing Keys in Same-Shard BITOP AND",
+      "problem": "When BITOP AND executed across keys mapped to the same shard and one or more input keys did not exist, the single-shard fast path skipped missing keys instead of zeroing the destination bytes, returning non-zero bitwise results.",
+      "solution": "Treated missing keys as virtual zero-filled strings in same-shard BITOP AND execution and added regression tests verifying parity between single-shard and cross-shard execution paths."
     },
     {
       "repo": "paradedb/paradedb",
@@ -170,6 +181,21 @@
         "rust-cpp"
       ],
       "summary": "Fix contains(list_column, '') returning true for list columns that do not contain the empty string."
+    },
+    {
+      "repo": "dragonflydb/dragonfly",
+      "repoUrl": "https://github.com/dragonflydb/dragonfly",
+      "stars": "32.1k",
+      "pr": "#9030",
+      "prUrl": "https://github.com/dragonflydb/dragonfly/pull/9030",
+      "status": "Merged",
+      "language": "C++",
+      "categories": [
+        "databases",
+        "rust-cpp",
+        "systems"
+      ],
+      "summary": "Treat missing keys as zero bytes in same-shard BITOP AND execution so single-shard and multi-shard bitwise operations preserve Redis semantics."
     },
     {
       "repo": "dsx-ai-factory/run-ai",
