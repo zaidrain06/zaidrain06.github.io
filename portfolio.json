@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-31",
   "profile": {
     "name": "Ömer Said Yağmur",
     "preferredName": "Said",
@@ -19,7 +19,7 @@
       "PostgreSQL",
       "Oracle"
     ],
-    "linkedin": "https://www.linkedin.com/in/%C3%B6mer-said-ya%C4%9Fmur-302869435/"
+    "linkedin": "https://www.linkedin.com/in/%C3%B6mer-said-ya%C4%9Fmur-802069458/"
   },
   "caseStudies": [
     {
@@ -336,6 +336,20 @@
         "systems"
       ],
       "summary": "Introduce C99 local variable and Yul declarations after their statement in Solidity >= 0.5.0 binding rules so initializers resolve outer shadowed symbols instead of self-binding."
+    },
+    {
+      "repo": "buildkite/agent",
+      "repoUrl": "https://github.com/buildkite/agent",
+      "stars": "1.1k",
+      "pr": "#4908",
+      "prUrl": "https://github.com/buildkite/agent/pull/4908",
+      "status": "Merged",
+      "language": "Go",
+      "categories": [
+        "go",
+        "systems"
+      ],
+      "summary": "Disable core.commitGraph transiently when cloning from a local Git mirror with --dissociate on Git < 2.55.0 without persisting into checkout config."
     },
     {
       "repo": "Expensify/App",
