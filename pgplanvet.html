@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditing PostgreSQL EXPLAIN (ANALYZE, BUFFERS, WAL) Execution Trees in Pure Rust — Inside pgplanvet</title>
+  <meta name="description" content="Computing true per-operator exclusive execution time, 8 KB buffer/temp-spill footprints, LLVM JIT compilation overhead, and parallel worker starvation in Rust and WebAssembly." />
+  <meta property="og:title" content="Auditing PostgreSQL EXPLAIN (ANALYZE, BUFFERS, WAL) Execution Trees in Pure Rust — Inside pgplanvet" />
+  <meta property="og:description" content="Zero-Postgres query-time execution tree diagnostics (PV001-PV010) and SARIF 2.1.0 CI gating compiled to native CLI and WebAssembly." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://zaidrain06.github.io/pgplanvet.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-mono">pgplanvet<span class="accent">.deepdive</span></div>
+      <div class="topbar-actions">
+        <a href="index.html" class="nav-link">&larr; Portfolio</a>
+        <a href="https://zaidrain06.github.io/pgplanvet/" target="_blank" rel="noopener" class="nav-link">Live WASM Simulator &nearr;</a>
+        <a href="https://github.com/zaidrain06/pgplanvet" target="_blank" rel="noopener" class="nav-link">pgplanvet Repo &nearr;</a>
+        <button id="themeToggle" class="theme-btn" aria-label="Toggle color theme">&#9680;</button>
+      </div>
+    </header>
+
+    <main>
+      <article class="engineering-article">
+        <header class="article-header">
+          <h1>Auditing PostgreSQL EXPLAIN (ANALYZE, BUFFERS, WAL) Trees in Pure Rust</h1>
+          <p class="article-lead">True Exclusive Operator Timing, 8 KB Spill Profiling, LLVM JIT Dominance &amp; Parallel Worker Starvation (PV001&ndash;PV010)</p>
+        </header>
+
+        <section>
+          <h2>Why Raw <code>EXPLAIN ANALYZE</code> Output Misleads Incident Responders</h2>
+          <p>PostgreSQL&rsquo;s <code>EXPLAIN (ANALYZE, BUFFERS, WAL, FORMAT JSON)</code> reports <code>Actual Total Time</code> <em>per loop</em> and <em>inclusively</em> of all child operators. During a production latency incident, three subtle traps routinely obscure the real bottleneck:</p>
+          <ol>
+            <li><strong>Cumulative Loop Masking:</strong> An inner <code>Index Only Scan</code> showing <code>Actual Total Time: 0.18 ms</code> looks instantaneous until multiplied by <code>Actual Loops: 3,200</code> inside a correlated <code>Nested Loop</code> or <code>SubPlan</code>&mdash;accounting for <code>576 ms</code> of real wall-clock execution and thousands of 8 KB heap fetches due to stale visibility-map bits.</li>
+            <li><strong>Silent Memory Degradation:</strong> Neither external merge disk sorts (<code>Sort Space Type: Disk</code>), multi-batch hash spills (<code>Hash Batches &gt; 1</code>), nor lossy TID bitmaps (<code>Lossy Heap Blocks &gt; 0</code>) raise SQL errors; queries simply degrade by 10&times;&ndash;100&times; once <code>work_mem</code> overflows.</li>
+            <li><strong>PostgreSQL 14&ndash;17 LLVM JIT &amp; Parallel Pool Regressions:</strong> When a partitioned query crosses <code>jit_above_cost</code>, LLVM optimization and emission can consume <code>65 ms</code> of an <code>84 ms</code> query (<code>77%</code> of total runtime), while <code>Gather</code> nodes silently run single-threaded when <code>Workers Launched &lt; Workers Planned</code> under <code>max_parallel_workers</code> saturation.</li>
+          </ol>
+        </section>
+
+        <section>
+          <h2>Exact Exclusive Operator Time &amp; 8 KB Buffer Attribution</h2>
+          <p><code>pgplanvet-core</code> normalizes the recursive PostgreSQL JSON tree in pure Rust (zero <code>libpq</code> or Postgres server dependencies) and computes true exclusive operator wall-clock time while excluding separately accounted <code>InitPlan</code> subtrees:</p>
+          <pre class="mono">
+let inclusive_ms = actual_total_per_loop_ms * actual_loops.max(1.0);
+let child_sum_ms: f64 = children
+    .iter()
+    .filter(|c| c.parent_relationship.as_deref() != Some("InitPlan"))
+    .filter_map(|c| c.actual_total_time_ms)
+    .sum();
+let exclusive_time_ms = (inclusive_ms - child_sum_ms).max(0.0);
+          </pre>
+          <p>Every 8,192-byte block counter (<code>Shared Hit Blocks</code>, <code>Shared Read Blocks</code>, <code>Temp Read/Written Blocks</code>, and <code>WAL Bytes</code>) is converted into exact MiB footprints so cache-hit ratios and temporary disk spill volumes can be gated deterministically in CI.</p>
+        </section>
+
+        <section>
+          <h2>Ten Automated Execution Rules (<code>PV001&ndash;PV010</code>)</h2>
+          <div class="table-wrap">
+            <table class="contrib-table">
+              <thead>
+                <tr>
+                  <th>Rule</th>
+                  <th>Execution Hazard</th>
+                  <th>Trigger Threshold</th>
+                  <th>Concrete Remediation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>PV001</code></td>
+                  <td>Cardinality Estimation Skew</td>
+                  <td><code>Actual / Plan &ge; 10&times;</code> or <code>&le; 0.1&times;</code> (root-cause leaf/join)</td>
+                  <td><code>ANALYZE</code> or multivariate <code>CREATE STATISTICS</code></td>
+                </tr>
+                <tr>
+                  <td><code>PV002</code></td>
+                  <td>External Disk Spill</td>
+                  <td><code>Sort Space Type: Disk</code> or <code>Hash Batches &gt; 1</code></td>
+                  <td>Scoped <code>SET LOCAL work_mem</code> sized above peak spill</td>
+                </tr>
+                <tr>
+                  <td><code>PV003</code></td>
+                  <td>High-Selectivity Late Filter Discard</td>
+                  <td><code>&ge; 90%</code> of scanned rows discarded by post-scan <code>Filter</code></td>
+                  <td>Composite or partial <code>CREATE INDEX CONCURRENTLY</code></td>
+                </tr>
+                <tr>
+                  <td><code>PV004</code></td>
+                  <td>Correlated Nested Loop Fanout</td>
+                  <td>Inner scan probed <code>&ge; 100</code> loops with unindexed/high I/O</td>
+                  <td>Refresh outer stats for <code>Hash/Merge Join</code> or index inner key</td>
+                </tr>
+                <tr>
+                  <td><code>PV005</code></td>
+                  <td>Index Only Scan Heap Fetch Fallback</td>
+                  <td><code>Heap Fetches &ge; 20%</code> of returned rows (stale VM)</td>
+                  <td><code>VACUUM</code> + lower <code>autovacuum_vacuum_scale_factor</code></td>
+                </tr>
+                <tr>
+                  <td><code>PV006</code></td>
+                  <td>Buffer Cache Miss Thrashing</td>
+                  <td>Leaf physical reads <code>&ge; 50%</code> (<code>&ge; 512</code> blocks)</td>
+                  <td>Partition pruning, covering index, or working-set sizing</td>
+                </tr>
+                <tr>
+                  <td><code>PV007</code></td>
+                  <td>Lossy TID Bitmap Degradation</td>
+                  <td><code>Lossy Heap Blocks &gt; 0</code> forcing 8 KB page rechecks</td>
+                  <td>Raise <code>work_mem</code> to keep TID bitmap exact in RAM</td>
+                </tr>
+                <tr>
+                  <td><code>PV008</code></td>
+                  <td>Correlated SubPlan Per-Row Loop</td>
+                  <td><code>Parent Relationship: SubPlan</code> across <code>&ge; 25</code> loops</td>
+                  <td>Rewrite into <code>LATERAL</code> / <code>Hash Semi Join</code> / CTE</td>
+                </tr>
+                <tr>
+                  <td><code>PV009</code></td>
+                  <td>LLVM JIT Compilation Dominance</td>
+                  <td><code>JIT.Timing.Total &ge; 50%</code> of <code>Execution Time</code> (<code>&ge; 10 ms</code>)</td>
+                  <td><code>SET LOCAL jit = off</code> or raise <code>jit_above_cost</code></td>
+                </tr>
+                <tr>
+                  <td><code>PV010</code></td>
+                  <td>Parallel Worker Pool Starvation</td>
+                  <td><code>Workers Planned &gt; 0</code> with <code>Workers Launched &lt; Planned</code></td>
+                  <td>Audit <code>max_parallel_workers</code> / <code>max_worker_processes</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <h2>CI Regression Gating (<code>SARIF 2.1.0</code>) &amp; Zero-JS WebAssembly Simulator</h2>
+          <p><code>pgplanvet</code> ships both a composite GitHub Action for gating captured benchmark plans in GitHub Code Scanning and a raw <code>cdylib</code> <code>wasm32-unknown-unknown</code> module (<code>pgplanvet_wasm.wasm</code>) running the exact same Rust analyzer client-side in the browser:</p>
+          <pre class="mono">
+- name: Audit captured PostgreSQL EXPLAIN JSON plan
+  uses: zaidrain06/pgplanvet@v0.2.0
+  with:
+    plan-file: artifacts/checkout_query.explain.json
+    fail-on: error
+    sarif-file: pgplanvet.sarif
+          </pre>
+          <p>
+            <a href="https://zaidrain06.github.io/pgplanvet/" target="_blank" rel="noopener"><strong>Launch Interactive Rust &rarr; WebAssembly Execution Flame Tree &amp; Buffer Simulator &nearr;</strong></a>
+            &nbsp;&middot;&nbsp;
+            <a href="https://github.com/zaidrain06/pgplanvet" target="_blank" rel="noopener"><strong>View Source &amp; v0.2.0 Releases on GitHub &nearr;</strong></a>
+          </p>
+        </section>
+
+        <section class="contact-banner">
+          <div>
+            <h2>Query Performance &amp; Database Systems Engineering</h2>
+            <p>Available for async-first B2B PostgreSQL, Rust, Go &amp; C++ database engineering contracts.</p>
+          </div>
+          <div class="contact-actions">
+            <a href="mailto:omersaidyagmur@gmail.com" class="btn btn-primary">omersaidyagmur@gmail.com</a>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div>&copy; <span id="year"></span> &Ouml;mer Said Ya&#287;mur &middot; Software &amp; Database Engineering</div>
+      <div class="footer-links">
+        <a href="https://github.com/zaidrain06" target="_blank" rel="noopener">GitHub</a>
+        <span>&middot;</span>
+        <a href="mailto:omersaidyagmur@gmail.com">omersaidyagmur@gmail.com</a>
+        <span>&middot;</span>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      const btn = document.getElementById('themeToggle');
+      const html = document.documentElement;
+      const saveTheme = (theme) => {
+        html.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+      };
+      const currentTheme = localStorage.getItem('theme') || 'dark';
+      saveTheme(currentTheme);
+      btn.onclick = () => saveTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      document.getElementById('year').textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
