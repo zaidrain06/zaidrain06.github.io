@@ -86,7 +86,7 @@
         <article class="case-card">
           <div>
             <div class="case-top">
-              <span class="case-repo">01 · MIGRATION-TIME · zaidrain06/pglockvet · v0.5.0</span>
+              <span class="case-repo">01 · MIGRATION-TIME · zaidrain06/pglockvet · v0.6.0 · GitHub Marketplace</span>
               <div class="case-tags">
                 <span class="tag">Go (100%)</span>
                 <span class="tag">PostgreSQL DDL</span>
@@ -100,7 +100,7 @@
             <p class="case-detail"><strong>Why It Exists:</strong> Purely static migration linters evaluate SQL in a vacuum—spamming false positives on tiny lookup tables or rollback scripts while missing catastrophic lock-queue amplification on 50M-row hot tables and existing decay in <code>pg_catalog</code>.</p>
             <p class="case-detail"><strong>Capabilities:</strong> Parses PostgreSQL DDL (nested block comments, <code>$tag$</code> bodies, transaction blocks, cross-file FK indexes, and <code>golang-migrate</code>/<code>goose</code>/<code>dbmate</code>/Flyway rollback exemptions) across rules <code>PG001–PG012</code> (including non-concurrent <code>REFRESH MATERIALIZED VIEW</code> and <code>SET LOGGED/UNLOGGED</code> table rewrites) calibrated against live or zero-PII <code>catalog.json</code> snapshots, plus read-only <code>pg_catalog</code> audits (<code>CAT001–CAT007</code>: unindexed &amp; <code>int4/int8</code> width-mismatched FKs, invalid builds, redundant left-prefix B-Tree indexes, unused bloated indexes, 32-bit sequence exhaustion, and missing <code>PRIMARY KEY</code> / <code>REPLICA IDENTITY</code> logical-replication hazards).</p>
             <p class="case-detail"><strong>Empirical Benchmark (1,479 Real Migrations):</strong> Tested and calibrated across the full SQL migration histories of <strong>Mattermost</strong> (<code>661 → 179</code>), <strong>Cal.com</strong> (<code>86 → 58</code>), <strong>supabase/postgres</strong> (<code>74 → 20</code>), and <strong>Formbricks</strong> (<code>150 → 71</code>).</p>
-            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">uses: zaidrain06/pglockvet@v0.5.0   # or: go install github.com/zaidrain06/pglockvet/cmd/pglockvet@latest</p>
+            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">brew install zaidrain06/tap/pglockvet   # or: uses: zaidrain06/pglockvet@v0.6.0 (pglockvet fix --write migration.sql)</p>
           </div>
           <div class="case-links-row" style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
             <a class="case-link" href="https://zaidrain06.github.io/pglockvet/" target="_blank" rel="noopener" style="font-weight:600;">
@@ -121,7 +121,7 @@
         <article class="case-card">
           <div>
             <div class="case-top">
-              <span class="case-repo">02 · STORAGE-TIME · zaidrain06/pgwalvet · v0.2.0</span>
+              <span class="case-repo">02 · STORAGE-TIME · zaidrain06/pgwalvet · v0.3.0</span>
               <div class="case-tags">
                 <span class="tag">Rust (100%)</span>
                 <span class="tag">PostgreSQL 8KB Pages &amp; WAL</span>
@@ -133,9 +133,9 @@
             </div>
             <h3>pgwalvet — Binary PostgreSQL 8 KB Heap Page, Data Checksum, MVCC/HOT &amp; WAL Segment Inspector</h3>
             <p class="case-detail"><strong>Why It Exists:</strong> Inspecting torn pages, silent storage bit-rot, dead-tuple bloat, or broken WAL LSN chains during incident forensics normally requires booting a matching PostgreSQL server version with <code>pageinspect</code> and <code>pg_waldump</code> installed.</p>
-            <p class="case-detail"><strong>Capabilities:</strong> Zero-Postgres pure-Rust binary parser implementing PostgreSQL 16&rsquo;s exact 32-lane SIMD FNV-1a 8 KB data checksum + <code>blkno</code> fold (<code>WV002</code>), <code>PageHeaderData</code> geometry (<code>WV003</code>), <code>ItemIdData</code> line-pointer validation (<code>WV004</code>), <code>HeapTupleHeaderData</code> MVCC <code>xmin/xmax/ctid/t_infomask</code>, dead-tuple bloat (<code>WV005</code>), broken HOT/<code>LP_REDIRECT</code> chains (<code>WV006</code>), unfrozen XID wraparound lag (<code>WV007</code>), and <code>pg_wal</code> segment <code>XLogPageHeaderData</code> (PG 13–18 magic &amp; 8 KB <code>xl_pageaddr</code> stride) + <code>XLogRecord</code> Castagnoli CRC-32C &amp; <code>xl_prev</code> LSN chain audits (<code>WV101–WV105</code>).</p>
+            <p class="case-detail"><strong>Capabilities:</strong> Zero-Postgres pure-Rust binary parser implementing PostgreSQL 16&rsquo;s exact 32-lane SIMD FNV-1a 8 KB data checksum + <code>blkno</code> fold (<code>WV002</code>), <code>PageHeaderData</code> geometry (<code>WV003</code>), <code>ItemIdData</code> line-pointer validation (<code>WV004</code>), <code>HeapTupleHeaderData</code> MVCC <code>xmin/xmax/ctid/t_infomask</code>, dead-tuple bloat (<code>WV005</code>), broken HOT/<code>LP_REDIRECT</code> chains (<code>WV006</code>), unfrozen XID wraparound lag (<code>WV007</code>), offline B-Tree index page binary decoding (<code>nbtree.h</code> <code>BTMetaPageData</code> / <code>BTPageOpaqueData</code> / <code>WV008</code> index bloat &amp; incomplete splits), and <code>pg_wal</code> segment <code>XLogPageHeaderData</code> (PG 13–18 magic &amp; 8 KB <code>xl_pageaddr</code> stride) + <code>XLogRecord</code> Castagnoli CRC-32C &amp; <code>xl_prev</code> LSN chain audits (<code>WV101–WV105</code>).</p>
             <p class="case-detail"><strong>Empirical PG 16.16 Benchmark:</strong> Verified <code>2,699 / 2,699</code> 8 KB blocks (<code>22.1 MB</code>, <code>125,000</code> line pointers, <code>6,248</code> HOT updates) with <code>100%</code> parity against <code>pageinspect</code>/<code>pg_checksums</code> in <strong><code>253.09 ms</code> (<code>83.3 MiB/s</code>)</strong>, and decoded <strong><code>90,475</code> WAL records (<code>16 MiB</code>) with <code>100%</code> CRC-32C verification in <code>30.44 ms</code> (<code>525.7 MiB/s</code>)</strong>.</p>
-            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">uses: zaidrain06/pgwalvet@v0.2.0   # or: cargo install --git https://github.com/zaidrain06/pgwalvet pgwalvet</p>
+            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">brew install zaidrain06/tap/pgwalvet   # or: uses: zaidrain06/pgwalvet@v0.3.0 / cargo binstall</p>
           </div>
           <div class="case-links-row" style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
             <a class="case-link" href="https://zaidrain06.github.io/pgwalvet/" target="_blank" rel="noopener" style="font-weight:600;">
@@ -153,7 +153,7 @@
         <article class="case-card">
           <div>
             <div class="case-top">
-              <span class="case-repo">03 · RUNTIME / WIRE-TIME · zaidrain06/pgwire-fault · v0.2.0</span>
+              <span class="case-repo">03 · RUNTIME / WIRE-TIME · zaidrain06/pgwire-fault · v0.3.0</span>
               <div class="case-tags">
                 <span class="tag">Rust (100%)</span>
                 <span class="tag">Tokio Async TCP</span>
@@ -165,7 +165,7 @@
             </div>
             <h3>pgwire-fault — Async L7 PostgreSQL v3 Wire-Protocol Chaos Proxy &amp; Connection-Pool Resilience Simulator</h3>
             <p class="case-detail"><strong>Why It Exists:</strong> L4 TCP proxies (<code>toxiproxy</code>, <code>tc netem</code>) can drop bytes or add latency, but cannot speak PostgreSQL v3 wire framing to inject authentic mid-transaction SQLSTATE errors while keeping the pooled socket protocol-synchronized with <code>ReadyForQuery ('Z')</code>.</p>
-            <p class="case-detail"><strong>Capabilities:</strong> Parses Frontend/Backend v3 frames (<code>SSLRequest</code> &amp; <code>GSSENCRequest</code> downgrade, <code>StartupMessage</code>, Simple <code>Query 'Q'</code>, Extended Query <code>Parse 'P'</code> / cached named <code>Bind 'B'</code> / <code>Execute 'E'</code> / <code>Sync 'S'</code> batch buffering, live backend <code>ReadyForQuery ('Z')</code> state tracking, and <code>WF001–WF003</code> <code>SARIF 2.1.0</code>) to deterministically inject <code>ErrorResponse</code> frames (<code>40001</code> <code>serialization_failure</code>, <code>40P01</code> <code>deadlock_detected</code>, <code>57P01</code> <code>admin_shutdown</code>, <code>53300</code> <code>too_many_connections</code>), mid-<code>COMMIT</code> <code>08006</code> in-doubt drops, latency jitter, and arbitrary TCP packet fragmentation (<code>split_tcp_packet</code>).</p>
+            <p class="case-detail"><strong>Capabilities:</strong> Parses Frontend/Backend v3 frames (<code>SSLRequest</code> &amp; <code>GSSENCRequest</code> downgrade, <code>StartupMessage</code>, Simple <code>Query 'Q'</code>, Extended Query <code>Parse 'P'</code> / cached named <code>Bind 'B'</code> / <code>Execute 'E'</code> / <code>Sync 'S'</code> batch buffering, live backend <code>ReadyForQuery ('Z')</code> state tracking, PgBouncer transaction-pooling multiplexer chaos <code>pooler_backend_swap</code> catching cross-transaction named <code>Bind</code> <code>SQLSTATE 26000</code>/<code>42P05</code> &amp; session <code>SET</code> leaks, and <code>WF001–WF004</code> <code>SARIF 2.1.0</code>) to deterministically inject <code>ErrorResponse</code> frames (<code>40001</code> <code>serialization_failure</code>, <code>40P01</code> <code>deadlock_detected</code>, <code>57P01</code> <code>admin_shutdown</code>, <code>53300</code> <code>too_many_connections</code>), mid-<code>COMMIT</code> <code>08006</code> in-doubt drops, latency jitter, and arbitrary TCP packet fragmentation (<code>split_tcp_packet</code>).</p>
             <p class="case-detail"><strong>Empirical PG 16.16 Chaos Benchmark (1,250 TXs):</strong> Under a <code>20%</code> <code>SQLSTATE 40001</code> injection rate (<code>62</code> faults), bounded retry recovered <strong><code>250 / 250</code> transactions (<code>0.69 ms</code> p50, <code>0</code> TCP reconnects)</strong> on a single pooled socket with intact <code>ReadyForQuery ('Z')</code> synchronization, and passed <code>250 / 250</code> 5-byte fragmented TCP pipelines.</p>
             <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">pgwire-fault proxy --listen 127.0.0.1:6543 --upstream 127.0.0.1:5432 --policy ./examples/chaos_policy_40001.json</p>
           </div>
@@ -185,7 +185,7 @@
         <article class="case-card">
           <div>
             <div class="case-top">
-              <span class="case-repo">04 · QUERY-TIME · zaidrain06/pgplanvet · v0.2.0</span>
+              <span class="case-repo">04 · QUERY-TIME · zaidrain06/pgplanvet · v0.3.0</span>
               <div class="case-tags">
                 <span class="tag">Rust (100%)</span>
                 <span class="tag">EXPLAIN (ANALYZE, BUFFERS)</span>
@@ -197,8 +197,8 @@
             </div>
             <h3>pgplanvet — PostgreSQL EXPLAIN (ANALYZE, BUFFERS, WAL, FORMAT JSON) Execution Auditor &amp; Flame-Tree Simulator</h3>
             <p class="case-detail"><strong>Why It Exists:</strong> Raw PostgreSQL <code>EXPLAIN (ANALYZE, BUFFERS)</code> JSON dumps bury root-cause bottlenecks inside cumulative parent loop counters—masking leaf cardinality skews, multi-batch hash/sort disk spills, lossy TID bitmap degradations, and stale visibility-map heap fetches.</p>
-            <p class="case-detail"><strong>Capabilities:</strong> Zero-Postgres pure-Rust analyzer computing per-operator exclusive execution time (<code>actual_total_time &times; loops &minus; non_initplan_children</code>), rolled-up 8 KB buffer cache hit/read/temp-spill footprints, and automated rules <code>PV001–PV010</code> (cardinality skew, external disk sort &amp; multi-batch hash spills, <code>&ge;90%</code> late filter discards, correlated nested-loop/SubPlan fanout, stale-VM <code>Index Only Scan</code> heap fetches, buffer cache read thrashing, lossy bitmap rechecks, LLVM JIT compilation dominance, and parallel worker pool starvation) with concrete SQL remediations, GitHub Action gating, and <code>SARIF 2.1.0</code> CI output.</p>
-            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">psql "$DATABASE_URL" -Atq -c "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT ..." | pgplanvet --format sarif -</p>
+            <p class="case-detail"><strong>Capabilities:</strong> Zero-Postgres pure-Rust analyzer computing per-operator exclusive execution time (<code>actual_total_time &times; loops &minus; non_initplan_children</code>), rolled-up 8 KB buffer cache hit/read/temp-spill footprints, and automated rules <code>PV001–PV010</code> (cardinality skew, external disk sort &amp; multi-batch hash spills, <code>&ge;90%</code> late filter discards, correlated nested-loop/SubPlan fanout, stale-VM <code>Index Only Scan</code> heap fetches, buffer cache read thrashing, lossy bitmap rechecks, LLVM JIT compilation dominance, and parallel worker pool starvation) plus deterministic query plan regression diff gating (<code>pgplanvet diff</code> <code>PD001–PD005</code>: Index&rarr;Seq Scan regressions, new disk spills, and buffer/latency blowups) with <code>SARIF 2.1.0</code> CI output.</p>
+            <p class="case-detail mono" style="font-size:12.5px;background:var(--code-bg);padding:8px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);">brew install zaidrain06/tap/pgplanvet   # pgplanvet diff baseline.json candidate.json --format sarif</p>
           </div>
           <div class="case-links-row" style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
             <a class="case-link" href="https://zaidrain06.github.io/pgplanvet/" target="_blank" rel="noopener" style="font-weight:600;">

@@ -78,7 +78,8 @@
         </section>
 
         <section>
-          <h2>Drop-In GitHub Action (v0.5.0)</h2>
+          <h2>Safe Zero-Downtime DDL Auto-Rewriter (<code>pglockvet fix</code>) &amp; GitHub Marketplace Action (v0.6.0)</h2>
+          <p><code>pglockvet fix [--write | --out safe.sql] migration.sql</code> automatically transforms blocking migrations into multi-step concurrent production SQL (splitting <code>CREATE INDEX CONCURRENTLY</code> outside explicit transactions, rewriting table-locking <code>ADD CONSTRAINT ... FOREIGN KEY / CHECK</code> into <code>NOT VALID</code> + <code>VALIDATE CONSTRAINT</code>, and injecting defensive <code>SET LOCAL lock_timeout = '2s'</code> guards). Install via <code>brew install zaidrain06/tap/pglockvet</code> or directly from <a href="https://github.com/marketplace/actions/pglockvet-postgresql-migration-lock-schema-auditor" target="_blank" rel="noopener">GitHub Marketplace</a>.</p>
           <p>Integration is handled via a GitHub Action that provides inline PR annotations and SARIF output for GitHub Code Scanning:</p>
           <pre class="mono">
 name: Schema Audit
@@ -88,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: zaidrain06/pglockvet@v0.5.0
+      - uses: zaidrain06/pglockvet@v0.6.0
         with:
           paths: ./migrations
           catalog: ./db/catalog.json
@@ -101,7 +102,7 @@ jobs:
         </section>
 
         <section>
-          <h2>Open Source &amp; Rule Coverage (v0.5.0)</h2>
+          <h2>Open Source &amp; Rule Coverage (v0.6.0)</h2>
           <p><code>pglockvet</code> is released under the MIT license and covers static DDL rules <code>PG001–PG012</code> (including <code>ATTACH PARTITION</code> lock validation, table trigger lock checks, non-concurrent <code>REFRESH MATERIALIZED VIEW</code>, and <code>SET LOGGED/UNLOGGED</code> rewrites) alongside read-only live catalog checks <code>CAT001–CAT007</code> (including <code>int4</code> vs. <code>int8</code> foreign-key integer width mismatches and missing <code>PRIMARY KEY</code> / <code>REPLICA IDENTITY</code> tables) and a client-side <a href="https://zaidrain06.github.io/pglockvet/" target="_blank" rel="noopener">Go &rarr; WebAssembly Lock Queue Simulator ↗</a>.</p>
           <p>Explore the source and comparison notes at <a href="https://github.com/zaidrain06/pglockvet" target="_blank" rel="noopener">github.com/zaidrain06/pglockvet</a>.</p>
         </section>

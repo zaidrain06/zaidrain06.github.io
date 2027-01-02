@@ -141,7 +141,7 @@ let exclusive_time_ms = (inclusive_ms - child_sum_ms).max(0.0);
           <p><code>pgplanvet</code> ships both a composite GitHub Action for gating captured benchmark plans in GitHub Code Scanning and a raw <code>cdylib</code> <code>wasm32-unknown-unknown</code> module (<code>pgplanvet_wasm.wasm</code>) running the exact same Rust analyzer client-side in the browser:</p>
           <pre class="mono">
 - name: Audit captured PostgreSQL EXPLAIN JSON plan
-  uses: zaidrain06/pgplanvet@v0.2.0
+  uses: zaidrain06/pgplanvet@v0.3.0
   with:
     plan-file: artifacts/checkout_query.explain.json
     fail-on: error
@@ -150,7 +150,7 @@ let exclusive_time_ms = (inclusive_ms - child_sum_ms).max(0.0);
           <p>
             <a href="https://zaidrain06.github.io/pgplanvet/" target="_blank" rel="noopener"><strong>Launch Interactive Rust &rarr; WebAssembly Execution Flame Tree &amp; Buffer Simulator &nearr;</strong></a>
             &nbsp;&middot;&nbsp;
-            <a href="https://github.com/zaidrain06/pgplanvet" target="_blank" rel="noopener"><strong>View Source &amp; v0.2.0 Releases on GitHub &nearr;</strong></a>
+            <a href="https://github.com/zaidrain06/pgplanvet" target="_blank" rel="noopener"><strong>View Source &amp; v0.3.0 Releases on GitHub &nearr;</strong></a>
           </p>
         </section>
 
